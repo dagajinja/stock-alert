@@ -1,15 +1,36 @@
 name: 확실 신호 알림
 
+# GitHub 예약 실행은 몇 분~수십 분 늦거나 아예 빠지는 경우가 많아서 여러 번 걸어 둔다.
+# 스크립트가 한국 시각으로 사전 후보(14:50~15:20) / 확정(15:35~20:00)을 판단하고,
+# 하루에 각각 한 번만 보낸다(sure_state.json에 기록).
 on:
   schedule:
-    - cron: '5 6 * * 1-5'    # 한국 15:05 사전 후보 (GitHub이 5~15분 늦게 돌 수 있음)
-    - cron: '42 6 * * 1-5'   # 한국 15:42 확정
+    - cron: '50 5 * * 1-5'   # 14:50 KST
+    - cron: '57 5 * * 1-5'   # 14:57
+    - cron: '3 6 * * 1-5'    # 15:03
+    - cron: '9 6 * * 1-5'    # 15:09
+    - cron: '38 6 * * 1-5'   # 15:38
+    - cron: '46 6 * * 1-5'   # 15:46
+    - cron: '54 6 * * 1-5'   # 15:54
+    - cron: '7 7 * * 1-5'    # 16:07
+    - cron: '23 7 * * 1-5'   # 16:23
+    - cron: '41 7 * * 1-5'   # 16:41
+    - cron: '13 8 * * 1-5'   # 17:13
+    - cron: '47 8 * * 1-5'   # 17:47
+    - cron: '29 9 * * 1-5'   # 18:29
   workflow_dispatch:
     inputs:
       mode:
         description: 'test(연결 확인) / pre(사전 후보) / final(확정)'
         required: true
         default: 'test'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sure-signal
+  cancel-in-progress: false
 
 jobs:
   scan:
@@ -28,10 +49,16 @@ jobs:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            MODE="${{ github.event.inputs.mode }}"
-          elif [ "${{ github.event.schedule }}" = "5 6 * * 1-5" ]; then
-            MODE=pre
+            python sure_signal.py "${{ github.event.inputs.mode }}"
           else
-            MODE=final
+            python sure_signal.py auto
           fi
-          python sure_signal.py "$MODE"
+      - name: 발송 기록 저장
+        run: |
+          if [ -n "$(git status --porcelain sure_state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add sure_state.json
+            git commit -m "sure signal state"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          fi

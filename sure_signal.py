@@ -7,9 +7,28 @@ import concurrent.futures as cf
 import xml.etree.ElementTree as ET
 import pandas as pd
 
-MODE = sys.argv[1] if len(sys.argv) > 1 else 'final'
 KST = dt.timezone(dt.timedelta(hours=9))
-TODAY = dt.datetime.now(KST).date()
+NOW = dt.datetime.now(KST)
+TODAY = NOW.date()
+MODE = sys.argv[1] if len(sys.argv) > 1 else 'auto'
+if MODE == 'auto':  # 예약 실행: 현재 한국 시각으로 판단 (GitHub 예약이 늦거나 빠지는 것에 대비해 여러 번 걸어 둠)
+    hm = NOW.hour * 100 + NOW.minute
+    MODE = 'pre' if 1450 <= hm < 1520 else ('final' if 1535 <= hm < 2000 else 'skip')
+STATE = 'sure_state.json'
+TESTING = MODE == 'test'
+
+def done(kind):
+    if TESTING: return False
+    try: return json.load(open(STATE)).get(str(TODAY), {}).get(kind, False)
+    except Exception: return False
+
+def mark(kind):
+    if TESTING: return
+    try: st = json.load(open(STATE))
+    except Exception: st = {}
+    st.setdefault(str(TODAY), {})[kind] = True
+    st = dict(sorted(st.items())[-30:])
+    json.dump(st, open(STATE, 'w'), ensure_ascii=False, indent=1)
 H = {'Referer': 'https://finance.daum.net/', 'User-Agent': 'Mozilla/5.0'}
 
 def get(u, headers=H, raw=False):
@@ -62,6 +81,8 @@ def main():
         TODAY = idx['KOSDAQ'].index[-1].date(); MODE = 'final'; tg(f'[테스트] 확실 신호 알림 연결 확인 — {TODAY} 종가 기준으로 판정합니다')
     if idx['KOSDAQ'].index[-1].date() != TODAY:
         print('휴장 또는 오늘 데이터 없음'); return
+    if MODE in ('pre', 'final') and done(MODE):
+        print(f'오늘 {MODE} 알림은 이미 보냄'); return
 
     uni = {}
     ETF = ('KODEX', 'TIGER', 'KBSTAR', 'ACE ', 'SOL ', 'RISE ', 'PLUS ', 'HANARO', 'KOSEF', 'ARIRANG', 'TIMEFOLIO', 'WON ', '1Q ')
@@ -107,7 +128,7 @@ def main():
             else f"[확실 신호 확정 {md}] KRX 정규장 종가 기준") + f"\n코스피 {i1['KOSPI']:+.1f}% · 코스닥 {i1['KOSDAQ']:+.1f}%"
     if not res:
         if MODE == 'final': tg(head + '\n신규 신호 없음')
-        print('신호 없음'); return
+        mark(MODE); print('신호 없음'); return
     lines = [head, f'{len(res)}종목' + (' — 15:19 가격으로 다시 확인 후 종가 동시호가(15:20~15:30) 매수' if MODE == 'pre'
                                          else ' — 애프터마켓 가격이 종가 ±2% 안이면 매수, 아니면 내일 09:00 시가'), '']
     for r in res[:20]:
@@ -119,6 +140,7 @@ def main():
     lines += ['', '규칙: 매수가 기준 +15% 지정가, 20거래일 안 미체결 시 정리. 같은 날 뜬 종목은 한 번의 기회로 보고 하루 금액을 나눠서.',
               '⚠ 표시 종목은 유상증자·CB·감사의견 등 회사 고유 악재가 있어 제외 권장.']
     tg('\n'.join(lines))
+    mark(MODE)
     print('\n'.join(lines))
 
 BAD = ('유상증자', '전환사채', '신주인수권', '교환사채', '감사의견', '의견거절', '한정', '상장적격성', '관리종목', '불성실공시',
@@ -147,6 +169,8 @@ def dart_flags(codes):
     return out
 
 if __name__ == '__main__':
+    if MODE == 'skip':
+        print('알림 시간대 아님'); sys.exit(0)
     try:
         main()
     except Exception as e:
