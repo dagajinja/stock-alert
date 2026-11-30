@@ -1,0 +1,48 @@
+name: 매수 검토가 알림
+
+# 장중 10분마다 확인(GitHub 예약은 몇 분 늦을 수 있음). 15:40 이후 한 번 더 돌아 정규장 종가로 확인.
+on:
+  schedule:
+    - cron: '*/10 0-6 * * 1-5'   # 09:00~15:50 KST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'test(지금 가격 위치를 텔레그램으로 보내 연결 확인) / run'
+        required: true
+        default: 'test'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: price-alert
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 실행
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.mode }}" = "test" ]; then
+            python price_alert.py test
+          else
+            python price_alert.py
+          fi
+      - name: 발송 기록 저장
+        run: |
+          if [ -n "$(git status --porcelain price_state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add price_state.json
+            git commit -m "price alert state"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          fi
