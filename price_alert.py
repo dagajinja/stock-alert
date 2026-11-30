@@ -66,11 +66,11 @@ def main():
         chg = q.get('changeRate') or 0
         ma20 = sum(closes[:20]) / 20 if len(closes) >= 20 else None
         s = st.get(key, {'in': False})
-        gap = (px / below - 1) * 100
+        gap = (px / below - 1) * 100 if below else 0  # below=0 이면 손절선만 감시(보유 종목)
         if TEST:
-            lines.append(f"{lv['name']} {won(px)} · 검토가 {won(below)} 대비 {gap:+.1f}%")
+            lines.append(f"{lv['name']} {won(px)} · " + (f"검토가 {won(below)} 대비 {gap:+.1f}%" if below else f"손절선 {won(lv.get('stop', 0))} 감시"))
             continue
-        if px <= below and not s.get('in'):
+        if below and px <= below and not s.get('in'):
             m = [f"[매수 검토가 도달] {lv['name']} {won(px)} ({tag}, {chg*100:+.2f}%)",
                  f"검토가 {won(below)} 이하 · {gap:+.1f}%"]
             if ma20:
@@ -78,7 +78,7 @@ def main():
                 m.append(f"20일선 {won(ma20)} {'위' if ok else '아래'}" + (" → 조건 충족" if lv.get('need_ma20') and ok else (" → 20일선 위 조건 미충족, 대기" if lv.get('need_ma20') else "")))
             if lv.get('stop'): m.append(f"손절선 {won(lv['stop'])} ({(lv['stop']/px-1)*100:+.1f}%)")
             if lv.get('cond'): m.append(f"조건: {lv['cond']}")
-            m.append("행동: 1차 1/3만 매수, 나머지는 조건 확인 뒤")
+            m.append("행동: " + lv.get('act', "1차 1/3만 매수, 나머지는 조건 확인 뒤"))
             m.append(f"근거: {lv.get('src','')} · {NOTE}")
             out.append('\n'.join(m))
             s = {'in': True, 'at': NOW.strftime('%m/%d %H:%M'), 'px': px}
