@@ -45,6 +45,10 @@ WATCHLIST = [
     {"name": "ISC", "code": "095340", "alias": ["아이에스시", "아이에스씨"]},
     {"name": "에스티아이", "code": "039440"},
     {"name": "씨엠티엑스", "code": "388210", "alias": ["CMTX"]},
+    {"name": "리노공업", "code": "058470", "alias": ["LEENO"]},
+    # 엘리스: 흔한 단어라 제목 앞쪽에 나올 때만 + 다른 '엘리스' 기사 제외. 코드에 영문이 있어 DART는 회사명으로도 찾음
+    {"name": "엘리스", "code": "0158S0", "alias": ["엘리스그룹"], "dart_name": "엘리스",
+     "strict": True, "exclude": ["엘리스 앨리스", "이상한 나라", "엘리스 키즈"]},
 ]
 
 NEWS_ENABLED = True          # 뉴스 알림 켜기/끄기
@@ -462,6 +466,11 @@ def resolve_corp_codes(state):
     wanted = set(missing)
     for item in root.iter("list"):
         stock = (item.findtext("stock_code") or "").strip()
+        nm = (item.findtext("corp_name") or "").strip()
+        for s in WATCHLIST:  # 코드로 못 찾는 종목(영문 섞인 코드)은 회사명으로 매칭
+            if s.get("dart_name") and stock and nm == s["dart_name"] and s["code"] in wanted:
+                cache[s["code"]] = (item.findtext("corp_code") or "").strip()
+                wanted.discard(s["code"])
         if stock and stock in wanted:
             cache[stock] = (item.findtext("corp_code") or "").strip()
             wanted.discard(stock)
