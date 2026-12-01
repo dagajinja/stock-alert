@@ -59,6 +59,8 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add sure_state.json
+
+            # 12/1 재등록
             git commit -m "sure signal state"
             for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
           fi
