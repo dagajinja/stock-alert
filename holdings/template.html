@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보유 종목 한눈에</title>
+<style>
+:root{--bg:#f3f4f2;--paper:#fff;--ink:#17201c;--muted:#5d6964;--line:#d8dedb;--acc:#1d6a5a;--acc-s:#e1eeea;
+--up:#c62f2f;--dn:#1f5fbf;--wait:#9a6400;--wait-s:#f8eed9;--hold:#a8382e;--hold-s:#f6e2df;--none:#6b6f75;--none-s:#ececec;
+--f:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--m:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#101614;--paper:#18201d;--ink:#e3ebe8;--muted:#98a6a0;--line:#2c3733;--acc:#6cc4ad;--acc-s:#1a312b;
+--up:#ff7b72;--dn:#6ea8ff;--wait:#e2ad4f;--wait-s:#33280f;--hold:#ec7f73;--hold-s:#3a1d1a;--none:#a3a8ad;--none-s:#2a2f33}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f);word-break:keep-all;padding:22px max(14px,env(safe-area-inset-left)) 70px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:1.55rem;margin:0}h2{font-size:1.08rem;margin:0}p{margin:0}a{color:var(--acc)}
+.sub{color:var(--muted);font-size:.84rem}.num{font-family:var(--m);font-variant-numeric:tabular-nums}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.kpi div{background:var(--paper);padding:10px 12px}.kpi dt{font-size:.74rem;color:var(--muted)}.kpi dd{margin:0;font:600 1.15rem var(--m)}.kpi small{display:block;font:400 .74rem var(--f);color:var(--muted)}
+.up{color:var(--up)}.dn{color:var(--dn)}
+ol.see{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:7px}ol.see b{font-weight:600}
+.imp{background:var(--wait-s);border-left:3px solid var(--wait);padding:1px 6px;border-radius:2px}
+.pill{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.p-wait{background:var(--wait-s);color:var(--wait)}.p-hold{background:var(--hold-s);color:var(--hold)}.p-none{background:var(--none-s);color:var(--none)}
+.flt{display:flex;flex-wrap:wrap;gap:6px}.flt button,.tg button,.xbtn button{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:3px 12px;cursor:pointer}
+.flt button[aria-pressed=true],.tg button[aria-pressed=true]{background:var(--acc);color:var(--paper);border-color:var(--acc)}
+.tbl{max-height:76vh;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:1000px;font-size:.84rem}
+th,td{padding:7px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+th{position:sticky;top:0;z-index:2;background:var(--paper);font-size:.72rem;color:var(--muted);font-weight:500}
+td.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
+td.wrapc{white-space:normal;min-width:200px;font-size:.8rem}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--acc-s)}tr.row.on td{background:var(--acc-s)}
+.nm{font-weight:600;color:var(--acc)}.ac{font-size:.68rem;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:4px}
+.ma{display:inline-flex;gap:3px}.ma i{display:inline-block;width:20px;text-align:center;font-style:normal;font-size:.68rem;border-radius:3px;padding:0 2px}
+.ma .y{background:var(--acc-s);color:var(--acc)}.ma .x{background:var(--none-s);color:var(--muted)}
+.bar{display:flex;flex-direction:column;gap:4px}.brow{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center;font-size:.84rem}
+.brow .t{height:12px;background:var(--acc);border-radius:2px}
+#detail{scroll-margin-top:10px}
+.dh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.mini div{background:var(--paper);padding:7px 10px}.mini dt{font-size:.7rem;color:var(--muted)}.mini dd{margin:0;font-family:var(--m);font-size:.9rem}
+svg text{font-family:var(--m);font-size:10px;fill:var(--muted)}
+.lg{display:flex;flex-wrap:wrap;gap:10px;font-size:.74rem;color:var(--muted)}.lg span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:4px;vertical-align:middle;background:var(--c)}
+.note{background:var(--acc-s);border-radius:4px;padding:10px 12px;font-size:.88rem}
+.xs{overflow-x:auto;overflow-y:hidden;height:14px}.xs>div{height:1px}.xbtn{display:flex;gap:6px;justify-content:flex-end}
+#totop{position:fixed;right:16px;bottom:16px;z-index:30;padding:9px 14px;border-radius:999px;background:var(--acc);color:var(--paper);font-size:.85rem;font-weight:600;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+footer{font-size:.78rem;color:var(--muted)}
+@media (max-width:600px){h1{font-size:1.3rem}.brow{grid-template-columns:100px 1fr 30px}}
+.fq{overflow-x:auto}.fq table{min-width:640px;font-size:.8rem}.fq th{position:static}.fq td.e,.fq th.e{color:var(--muted);font-style:italic}
+.cav{font-size:.8rem;color:var(--wait);background:var(--wait-s);padding:6px 10px;border-radius:4px}
+.trend{font-size:.86rem}
+</style></head><body>
+<div class="wrap">
+<header id="top"><p class="sub num" id="asof"></p><h1>보유 종목 한눈에</h1>
+<p class="sub">평일 16시 자동 갱신. 종목명을 누르면 아래에 차트·분기 실적·수급·메모 판정이 열립니다. 수량·평단은 아직 받지 않아 평가손익과 비중은 비워 두었습니다.</p></header>
+
+<dl class="kpi" id="kpi"></dl>
+
+<section class="panel"><h2>오늘 먼저 볼 것</h2><ol class="see" id="see"></ol></section>
+
+<section class="panel"><h2>보유 현황</h2>
+<div class="flt" id="flt"><button aria-pressed="true" data-a="all">전체</button><button aria-pressed="false" data-a="공통">두 계좌 공통</button><button aria-pressed="false" data-a="1계좌">1계좌만</button><button aria-pressed="false" data-a="2계좌">2계좌만</button></div>
+<div class="xbtn"><button type="button" id="xl">◀ 왼쪽</button><button type="button" id="xr">오른쪽 ▶</button></div>
+<div class="xs" id="xs"><div></div></div>
+<div class="tbl" id="tbl"><table><thead><tr>
+<th>종목</th><th>종가</th><th>오늘</th><th>1주</th><th>1개월</th><th>지수 대비(1개월)</th><th>3개월</th><th>52주 고점 대비</th><th>이평선 위 (5·20·60·120)</th><th>외국인 5일 / 20일</th><th>외국인 보유율 20일 변화</th><th>메모 판정</th><th>기준 가격</th><th>다음 확인</th>
+</tr></thead><tbody id="tb"></tbody></table></div>
+<p class="sub" id="tnote"></p>
+</section>
+
+<section class="panel" id="detail"><h2>종목을 눌러 보세요</h2></section>
+
+<section class="panel"><h2>어디에 몰려 있나 (종목 수 기준)</h2><div class="bar" id="conc"></div>
+<p class="sub">같은 묶음에 종목이 많을수록 같은 날 같이 움직입니다. 반도체가 흔들리는 날은 계좌 전체가 한 방향으로 갑니다. 수량을 알려주시면 금액 비중으로 바꿔 드립니다.</p></section>
+
+<footer>현대씨앤알(주) 메디굿파트너스 사업소 · 우식 · 가격은 KRX 정규장 종가(다음금융), 분기 실적은 DART 정기보고서(연결, 리노공업은 별도, 4분기는 연간−3분기 누적), 컨센서스는 FnGuide 연결(지난 분기 컨센은 FnGuide '컨센 대비'로 역산, 12/1 스냅샷 보관), 발표일은 DART 잠정실적·정기보고서 접수일, 수급은 다음금융 투자자별 일별(외국인·기관 순매수 수량 × 그날 종가), 판정은 <a href="https://claude.ai/artifact/78CfvJrkPZUWkWCiTqTMRk">관심 종목 노트</a>에서 옮김</footer>
+</div>
+<a id="totop" href="#top">▲ 맨 위로</a>
+<script>
+const D=__DATA__;
+const SEE=__SEE__;
+const f=(x,d=0)=>x==null?'—':x.toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pc=(x,d=1)=>x==null?'—':`<span class="${x>0?'up':x<0?'dn':''}">${x>0?'+':''}${(x*100).toFixed(d)}%</span>`;
+const pp=(x)=>x==null?'—':`<span class="${x>0?'up':x<0?'dn':''}">${x>0?'+':''}${(x*100).toFixed(1)}%p</span>`;
+const ok=(a,b)=>b==null?'<i class="x">–</i>':`<i class="${a>=b?'y':'x'}">${a>=b?'위':'밑'}</i>`;
+const R=D.rows;
+document.getElementById('asof').textContent=`${R[0].date} 정규장 종가 기준 · 코스피 ${f(D.idx.KOSPI[1],2)} (${D.idx.KOSPI[2]>0?'+':''}${D.idx.KOSPI[2]}%) · 코스닥 ${f(D.idx.KOSDAQ[1],2)} (${D.idx.KOSDAQ[2]>0?'+':''}${D.idx.KOSDAQ[2]}%)`;
+// KPI
+const avg=k=>R.reduce((s,r)=>s+r[k],0)/R.length;
+const above20=R.filter(r=>r.close>=r.ma20).length, above60=R.filter(r=>r.ma60&&r.close>=r.ma60).length;
+const beat=R.filter(r=>r.m1-r.im1>0).length, nomemo=R.filter(r=>r.note.cls==='none').length;
+const f5=R.reduce((s,r)=>s+r.f5,0);
+document.getElementById('kpi').innerHTML=[
+['오늘 평균 등락',pc(avg('d1'),2),`${R.length}종목 단순 평균`],
+['1개월 평균',pc(avg('m1')),`코스피 ${D.idx.KOSPI[3]}% · 코스닥 ${D.idx.KOSDAQ[3]}%`],
+['지수보다 강한 종목',`${beat} / ${R.length}`,'1개월, 소속 시장 지수 대비'],
+['20일선 위',`${above20} / ${R.length}`,`60일선 위 ${above60} / ${R.filter(r=>r.ma60).length}`],
+['외국인 5일 순매수',`<span class="${f5>0?'up':'dn'}">${f5>0?'+':''}${f(f5)}억</span>`,`${R.length}종목 합계, ${R[0].fd.slice(5)}까지`],
+['판단 메모 없음',`<span class="up">${nomemo} / 10</span>`,'매도·손절 기준이 없는 보유분']
+].map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('');
+document.getElementById('see').innerHTML=SEE.map(s=>`<li>${s}</li>`).join('');
+// table
+const pill=n=>`<span class="pill p-${n.cls}">${n.v}</span>`;
+function rows(a){document.getElementById('tb').innerHTML=R.filter(r=>a==='all'||r.acct===a).map(r=>`<tr class="row" data-c="${r.code}" tabindex="0">
+<td><span class="nm">${r.name}</span><span class="ac">${r.acct}</span><br><span class="sub">${r.grp}</span></td>
+<td class="n">${f(r.close)}</td><td class="n">${pc(r.d1)}</td><td class="n">${pc(r.w1)}</td><td class="n">${pc(r.m1)}</td><td class="n">${pp(r.m1-r.im1)}</td><td class="n">${pc(r.m3)}</td>
+<td class="n">${pc(r.close/r.hi-1)}</td>
+<td><span class="ma">${ok(r.close,r.ma5)}${ok(r.close,r.ma20)}${ok(r.close,r.ma60)}${ok(r.close,r.ma120)}</span></td>
+<td class="n"><span class="${r.f5>0?'up':'dn'}">${r.f5>0?'+':''}${f(r.f5)}</span> / <span class="${r.f20>0?'up':'dn'}">${r.f20>0?'+':''}${f(r.f20)}</span>억</td>
+<td class="n">${(r.fr0*100).toFixed(1)}→${(r.fr*100).toFixed(1)}% ${pp(r.fr-r.fr0)}</td>
+<td>${pill(r.note)}<br><span class="sub">${r.note.dt==='—'?'':'메모 '+r.note.dt}</span></td>
+<td class="wrapc">${r.note.lv}</td><td class="wrapc">${r.note.nx}</td></tr>`).join('');
+document.querySelectorAll('tr.row').forEach(t=>{t.onclick=()=>show(t.dataset.c);t.onkeydown=e=>{if(e.key==='Enter')show(t.dataset.c)}});sz()}
+document.querySelectorAll('#flt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));rows(b.dataset.a)});
+document.getElementById('tnote').innerHTML=`이평선: 그날 종가가 각 이동평균선 위면 "위". 상장 기간이 짧아 이평선이 없으면 –로 표시합니다. 수급은 ${R[0].fd}까지(12/1분은 다음 날 반영). 52주 고점은 종가 기준이며 액면분할·무상증자 같은 주식수 변동은 보정했습니다.`;
+// concentration
+const g={};R.forEach(r=>{const k=r.grp.startsWith('반도체')?'반도체 (기판·소켓·장비·소모품)':r.grp;g[k]=(g[k]||[]).concat(r.name)});
+document.getElementById('conc').innerHTML=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>`<div class="brow"><span>${k}</span><span><span class="t" style="display:block;width:${v.length*10}%"></span><span class="sub">${v.join(' · ')}</span></span><span class="num">${v.length}</span></div>`).join('');
+// horizontal scroll helpers
+const T=document.getElementById('tbl'),S=document.getElementById('xs');
+function sz(){S.firstElementChild.style.width=T.scrollWidth+'px'}addEventListener('resize',sz);
+let lk=0;S.onscroll=()=>{if(lk){lk=0;return}lk=1;T.scrollLeft=S.scrollLeft};T.onscroll=()=>{if(lk){lk=0;return}lk=1;S.scrollLeft=T.scrollLeft};
+xl.onclick=()=>T.scrollBy({left:-T.clientWidth*.7,behavior:'smooth'});xr.onclick=()=>T.scrollBy({left:T.clientWidth*.7,behavior:'smooth'});
+rows('all');
+// detail
+let cur=null,mode='d';
+function maS(a,n){return a.map((_,i)=>i+1<n?null:a.slice(i+1-n,i+1).reduce((s,x)=>s+x,0)/n)}
+function flows(r){const a=r.flows;const mx=Math.max(1,...a.map(x=>Math.max(Math.abs(x.f),Math.abs(x.i))));const W=900,H=120,mid=H/2,bw=(W-40)/a.length;
+ let g=`<line x1="30" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--line)"/>`;
+ a.forEach((x,i)=>{const xx=30+i*bw;[[x.f,'#d0453c',0],[x.i,'#2f7bd6',bw/2]].forEach(([v,c,o])=>{const h=Math.abs(v)/mx*(mid-8);g+=`<rect x="${xx+o+1}" y="${v>0?mid-h:mid}" width="${bw/2-2}" height="${h}" fill="${c}" opacity=".8"><title>${x.d} ${c==='#d0453c'?'외국인':'기관'} ${v>0?'+':''}${f(v,1)}억</title></rect>`})});
+ g+=`<text x="30" y="11">${a[0].d.slice(5)}</text><text x="${W}" y="11" text-anchor="end">${a[a.length-1].d.slice(5)}</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="외국인 기관 일별 순매수">${g}</svg><div class="lg"><span style="--c:#d0453c">외국인</span><span style="--c:#2f7bd6">기관</span><span>막대에 손을 대면 금액(억원)</span></div>`}
+
+
+function ql(p){const [y,m]=p.split('/');return `${(+m)/3}Q${y.slice(2)}`}
+const DT=s=>Date.parse(s+'T00:00:00Z');
+const qE=p=>{const [y,m]=p.split('/').map(Number);return Date.UTC(y,m,0)},qS=p=>{const [y,m]=p.split('/').map(Number);return Date.UTC(y,m-3,1)};
+function weekly(a){const o=[];let k=null;a.forEach(x=>{const d=new Date(DT(x[0]));const wk=Math.floor((DT(x[0])/864e5+3)/7);if(wk!==k){o.push([x[0],x[1]]);k=wk}else o[o.length-1]=[x[0],x[1]]});return o}
+function react(r,ann){const a=r.daily;let i=a.findIndex(x=>x[0]>=ann);if(i<1)return null;const j=Math.min(a.length-1,i+2);return {r:a[j][1]/a[i-1][1]-1,d:j-i+1}}
+function combo(r){
+ const src=mode==='d'?r.daily:weekly(r.daily);const full=src.map(x=>x[1]);
+ const N=mode==='d'?250:mode==='w3'?156:262;const off=Math.max(0,src.length-N);
+ const ns=[5,20,60,120];const mas=ns.map(n=>maS(full,n).slice(off));const p=full.slice(off),d=src.slice(off).map(x=>x[0]);
+ const t0=DT(d[0]),tl=DT(d[d.length-1]);
+ const F=r.fin.filter(x=>qE(x.p)>t0);
+ const tEnd=Math.max(tl,...F.map(x=>qE(x.p)))+8*864e5;
+ const hi52=Math.max(...r.daily.slice(-250).map(x=>x[1]));
+ const W=920,L=58,Rr=50,P1=[12,250],P2=[278,370],P3=[396,510],H=558,tx=mode!=='w5';
+ const X=t=>L+(W-L-Rr)*(t-t0)/(tEnd-t0);
+ const all=p.concat(...mas.map(m=>m.filter(x=>x!=null)),[hi52]);const mn=Math.min(...all)*.97,mx=Math.max(...all)*1.02;
+ const Y=v=>P1[0]+(P1[1]-P1[0])*(1-(v-mn)/(mx-mn));
+ const path=(a,xs)=>{let s='',m=0;a.forEach((v,i)=>{if(v==null){m=0;return}s+=(m?'L':'M')+xs[i].toFixed(1)+','+Y(v).toFixed(1);m=1});return s};
+ const xs=d.map(x=>X(DT(x)));const cs=['#e0a100','#d0453c','#2f7bd6','#7c55c7'];
+ let g='';
+ // quarter bands (alternate shading) across all panels
+ F.forEach((x,i)=>{const a=Math.max(L,X(qS(x.p))),b=X(qE(x.p)+864e5);if(i%2==0)g+=`<rect x="${a}" y="${P1[0]}" width="${b-a}" height="${P3[1]-P1[0]}" fill="var(--ink)" opacity=".035"/>`;if(tx||i%2==0)g+=`<text x="${(a+b)/2}" y="${H-26}" text-anchor="middle" ${x.s==null?'style="font-style:italic"':''}>${ql(x.p)}${x.s==null?'E':''}</text>`;
+ if(x.o!=null&&x.co!=null){const v=x.o/x.co-1;g+=`<text x="${(a+b)/2}" y="${H-10}" text-anchor="middle" style="fill:${v>=0?'var(--up)':'var(--dn)'};font-weight:600">${tx?'컨센':''}${v>=0?'+':''}${(v*100).toFixed(0)}%</text>`}});
+ for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+3}" text-anchor="end">${f(v)}</text>`}
+ g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(hi52)}" y2="${Y(hi52)}" stroke="var(--up)" stroke-dasharray="5 4"/><text x="${W-Rr}" y="${Y(hi52)-4}" text-anchor="end" style="fill:var(--up)">52주 고점 ${f(hi52)}</text>`;
+ g+=`<line x1="${X(tl)}" x2="${X(tl)}" y1="${P1[0]}" y2="${P3[1]}" stroke="var(--muted)" stroke-width=".8"/><text x="${X(tl)+3}" y="${P2[0]-6}" style="fill:var(--ink)">오늘</text>`;
+ mas.forEach((m,j)=>g+=`<path d="${path(m,xs)}" fill="none" stroke="${cs[j]}" stroke-width="1.1" opacity=".8"/>`);
+ g+=`<path d="${path(p,xs)}" fill="none" stroke="var(--ink)" stroke-width="1.7"/>`;
+ // announcement lines
+ F.forEach(x=>{if(!x.ann)return;const t=DT(x.ann);if(t<t0)return;const xx=X(t),rc=react(r,x.ann);
+  g+=`<line x1="${xx}" x2="${xx}" y1="${P1[0]+10}" y2="${P3[1]}" stroke="#7c55c7" stroke-dasharray="2 3" opacity=".7"/>${tx?`<text x="${xx}" y="${P1[0]+8}" text-anchor="middle" style="fill:#7c55c7">${ql(x.p)}</text>`:''}`;
+  if(rc&&tx)g+=`<text x="${xx+2}" y="${P1[1]-4}" style="fill:${rc.r>0?'var(--up)':'var(--dn)'}">${rc.r>0?'+':''}${(rc.r*100).toFixed(0)}%</text>`});
+ // fin panels
+ const mxS=Math.max(...F.map(x=>Math.max(x.s||0,x.cs||0)))*1.12||1;
+ const os=F.flatMap(x=>[x.o,x.co]).filter(v=>v!=null);const mxO=Math.max(1,...os)*1.2,mnO=Math.min(0,...os)*1.2;
+ const YS=v=>P2[1]-(P2[1]-P2[0])*v/mxS, YO=v=>P3[0]+(P3[1]-P3[0])*(1-(v-mnO)/(mxO-mnO));
+ const om=F.map(x=>x.o!=null&&x.s?x.o/x.s:(x.co!=null&&x.cs?x.co/x.cs:null)),omv=om.filter(v=>v!=null);const omx=Math.max(.05,...omv)*1.15,omn=Math.min(0,...omv);
+ const YM=v=>P3[0]+(P3[1]-P3[0])*(1-(v-omn)/(omx-omn));
+ g+=`<text x="${L-6}" y="${P2[0]+8}" text-anchor="end">매출</text><text x="${L-6}" y="${P2[0]+20}" text-anchor="end">${f(mxS/1.12)}</text><line x1="${L}" x2="${W-Rr}" y1="${P2[1]}" y2="${P2[1]}" stroke="var(--line)"/>`;
+ g+=`<text x="${L-6}" y="${P3[0]+8}" text-anchor="end">영업이익</text><text x="${L-6}" y="${P3[0]+20}" text-anchor="end">${f(mxO/1.2)}</text><line x1="${L}" x2="${W-Rr}" y1="${YO(0)}" y2="${YO(0)}" stroke="var(--line)"/>`;
+ for(let k=0;k<=2;k++){const v=omn+(omx-omn)*k/2;g+=`<text x="${W-Rr+6}" y="${YM(v)+3}" style="fill:#d0453c">${(v*100).toFixed(0)}%</text>`}
+ const pts=[];
+ F.forEach((x,i)=>{const a=Math.max(L,X(qS(x.p))),b=X(qE(x.p)+864e5),w=(b-a)*.62,bx=a+(b-a-w)/2,cx=(a+b)/2;
+  if(x.s!=null)g+=`<rect x="${bx}" y="${YS(x.s)}" width="${w}" height="${P2[1]-YS(x.s)}" fill="#8fb8ad"><title>${ql(x.p)} 매출 ${f(x.s)}억${x.cs!=null?` · 컨센 ${f(x.cs)}억`:''}</title></rect>`;
+  if(x.cs!=null)g+=`<rect x="${bx}" y="${YS(x.cs)}" width="${w}" height="${P2[1]-YS(x.cs)}" fill="${x.s==null?'#8fb8ad':'none'}" fill-opacity=".18" stroke="var(--ink)" stroke-width="1.1" stroke-dasharray="4 3"><title>${ql(x.p)} 매출 컨센 ${f(x.cs)}억</title></rect>`;
+  if(x.o!=null){const y0=YO(0),y1=YO(x.o);g+=`<rect x="${bx}" y="${Math.min(y0,y1)}" width="${w}" height="${Math.abs(y0-y1)}" fill="${x.o<0?'var(--dn)':'#1d6a5a'}"><title>${ql(x.p)} 영업이익 ${f(x.o)}억${x.co!=null?` · 컨센 ${f(x.co)}억`:''}</title></rect>`}
+  if(x.co!=null){const y0=YO(0),y1=YO(x.co);g+=`<rect x="${bx}" y="${Math.min(y0,y1)}" width="${w}" height="${Math.abs(y0-y1)}" fill="${x.o==null?'#1d6a5a':'none'}" fill-opacity=".18" stroke="var(--ink)" stroke-width="1.1" stroke-dasharray="4 3"><title>${ql(x.p)} 영업이익 컨센 ${f(x.co)}억</title></rect>`;
+}
+  if(om[i]!=null)pts.push([cx,YM(om[i]),om[i],x]);});
+ let s='';pts.forEach((q,i)=>{s+=(i?'L':'M')+q[0]+','+q[1]});g+=`<path d="${s}" fill="none" stroke="#d0453c" stroke-width="1.4" opacity=".9"/>`;
+ pts.forEach(q=>g+=`<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="${q[3].o==null?'var(--paper)':'#d0453c'}" stroke="#d0453c"><title>${ql(q[3].p)} 이익률 ${(q[2]*100).toFixed(1)}%</title></circle>`);
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${r.name} 주가와 분기 실적">${g}</svg>
+ <div class="lg"><span style="--c:var(--ink)">종가</span>${ns.map((n,j)=>`<span style="--c:${cs[j]}">${n}${mode==='d'?'일':'주'}선</span>`).join('')}<span style="--c:var(--up)">52주 고점</span><span style="--c:#7c55c7">실적 발표일(점선)·발표 후 3거래일 주가</span><span style="--c:#8fb8ad">매출</span><span style="--c:#1d6a5a">영업이익</span><span style="--c:#d0453c">이익률(오른쪽)</span><span style="--c:var(--muted)">검은 점선 네모 = 컨센서스(발표 뒤에도 남겨 실적과 겹쳐 봄), 맨 아래 숫자 = 영업이익 컨센 대비</span></div>`}
+function fin(r){const a=r.fin;if(!a.length)return '<p class="sub">분기 실적 자료를 찾지 못했습니다.</p>';
+ const by={};a.forEach(x=>by[x.p]=x);const yo=x=>{const p=by[(+x.p.slice(0,4)-1)+x.p.slice(4)];return p&&p.s&&x.s?x.s/p.s-1:null};
+ const act=a.filter(x=>x.s!=null),last=act[act.length-1],prev=act[act.length-2];
+ const y1=yo(last),y0=prev?yo(prev):null,m1=last.o!=null?last.o/last.s:null,m0=prev&&prev.o!=null?prev.o/prev.s:null;
+ const tr=[];if(y1!=null&&y0!=null)tr.push(`매출 YoY ${(y0*100).toFixed(0)}% → ${(y1*100).toFixed(0)}% <b class="${y1>=y0?'up':'dn'}">${y1>=y0?'가속':'감속'}</b>`);
+ if(m1!=null&&m0!=null)tr.push(`이익률 ${(m0*100).toFixed(1)}% → ${(m1*100).toFixed(1)}% <b class="${m1>=m0?'up':'dn'}">${m1>=m0?'상승':'하락'}</b>`);
+ if(prev&&last.o!=null&&prev.o>0)tr.push(`영업이익 QoQ ${pc(last.o/prev.o-1,0)}`);
+ if(last.co!=null&&last.o!=null)tr.push(`${ql(last.p)} 영업이익 컨센 대비 ${pc(last.o/last.co-1,0)}`);
+ const nx=a.find(x=>x.s==null&&x.co!=null);if(nx&&last.o)tr.push(`다음 분기 컨센 ${f(nx.co)}억(QoQ ${pc(nx.co/last.o-1,0)})`);
+ const rows=a.slice().reverse().map(x=>{const e=x.s==null,S=e?x.cs:x.s,O=e?x.co:x.o,om=O!=null&&S?O/S:null,i=a.indexOf(x),p=a[i-1],po=p?(p.o??p.co):null,rc=x.ann?react(r,x.ann):null;
+  return `<tr><th class="${e?'e':''}">${ql(x.p)}${e?'E':''}</th><td class="n ${e?'e':''}">${f(S)}</td><td class="n ${e?'e':''}">${O==null?'—':f(O)}</td><td class="n">${om==null?'—':(om*100).toFixed(1)+'%'}</td><td class="n">${e?'—':pc(yo(x),0)}</td><td class="n">${po>0&&O!=null?pc(O/po-1,0):'—'}</td><td class="n">${!e&&x.co!=null&&x.o!=null?pc(x.o/x.co-1,0):e?'컨센':'—'}</td><td class="n">${x.ann?x.ann.slice(2).replaceAll('-','.'):'—'}</td><td class="n">${rc?pc(rc.r,1):'—'}</td></tr>`}).join('');
+ return `${r.cav?`<p class="cav">${r.cav}</p>`:''}<p class="trend">${tr.join(' · ')}</p>
+ <details class="fq"><summary class="sub" style="cursor:pointer">분기 표 펼치기 (최근 분기가 위)</summary><table><thead><tr><th>분기</th><th>매출</th><th>영업이익</th><th>이익률</th><th>매출 YoY</th><th>영업이익 QoQ</th><th>영업이익 컨센 대비</th><th>발표일</th><th>발표 후 3일</th></tr></thead><tbody>${rows}</tbody></table></details>`}
+function show(c){cur=R.find(r=>r.code===c);document.querySelectorAll('tr.row').forEach(t=>t.classList.toggle('on',t.dataset.c===c));draw();document.getElementById('detail').scrollIntoView()}
+function draw(){const r=cur,n=r.note;
+ document.getElementById('detail').innerHTML=`<div class="dh"><h2>${r.name}</h2><span class="sub num">${r.code} · ${r.mkt==='KOSPI'?'코스피':'코스닥'} · ${r.grp} · ${r.acct}</span>${pill(n)}</div>
+ <dl class="mini"><div><dt>종가 ${r.date.slice(5)}</dt><dd>${f(r.close)} ${pc(r.d1)}</dd></div><div><dt>시가총액</dt><dd>${f(r.cap/1e8)}억</dd></div><div><dt>PER · PBR (다음금융)</dt><dd>${r.per!=null&&r.per>0?f(r.per,1):'적자'} · ${f(r.pbr,2)}</dd></div>
+ <div><dt>20일선 · 60일선</dt><dd>${f(r.ma20)} · ${f(r.ma60)}</dd></div><div><dt>52주 고점(${r.hid.slice(2).replaceAll('-','.')})</dt><dd>${f(r.hi)} ${pc(r.close/r.hi-1)}</dd></div><div><dt>외국인 보유율 20일</dt><dd>${(r.fr*100).toFixed(2)}% ${pp(r.fr-r.fr0)}</dd></div></dl>
+ <h2 style="font-size:.95rem">주가와 분기 실적 (같은 날짜 축, 억원)</h2>${fin(r)}
+ <div class="tg"><button aria-pressed="${mode==='d'}" data-m="d">일봉 1년</button> <button aria-pressed="${mode==='w3'}" data-m="w3">주봉 3년</button> <button aria-pressed="${mode==='w5'}" data-m="w5">주봉 5년</button></div>
+ ${combo(r)}
+ <h2 style="font-size:.95rem">외국인·기관 일별 순매수 (최근 20거래일)</h2>${flows(r)}
+ <div class="note"><b>메모 판정 (${n.dt}):</b> ${n.v}<br><b>기준 가격:</b> ${n.lv}<br><b>다음 확인:</b> ${n.nx}${n.memo?`<br><a href="${n.memo}">종목 메모 열기 ↗</a>`:''}</div>`;
+ document.querySelectorAll('#detail .tg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()})}
+document.getElementById('totop').onclick=e=>{e.preventDefault();scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};
+</script></body></html>
