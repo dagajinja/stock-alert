@@ -864,13 +864,13 @@
    "20261126000721",
    "20261126000735",
    "20261204900647",
-   "20261204900650"
+   "20261204900650",
+   "20261209000333",
+   "20261209000349",
+   "20261209900482",
+   "20261209900485"
   ],
   "news:222800": [
-   "https://news.google.com/rss/articles/CBMic0FVX3lxTE5hRzFSemMwdTlWWXI2aTF6eEp6RVhkMGJDa3V0emxBU2lJZnIwSmsyYjVYVXJTZ3g4NkxtU3JSc0gwWE8tb1ZLWEdFMmd4WWJCaFM3cDhwLV9pOE1wbm1PMnhqVEY1dHJ4Y3o2N2JyUmxzcDg?oc=",
-   "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBfeEswVHhpLWk1M2ItLVlhY091blhPTFlkcTZfWWIyNk5uRXYwMDQtV1lBYkdzTV85Q1U2T0RSb204ajNNRjVBN2tDNjc?oc=5",
-   "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1EWDdnUkxNdDJTTHFJVnd3UGRtTTBBMGk1aXdua2FfSGpFSFNjaFpJaWRVNHNLMUJiRHZ3aTFGMUMwNC1QSVRrVjQwZG9oclV2Yy0zRg?oc=5",
-   "https://news.google.com/rss/articles/CBMid0FVX3lxTE9UQzJJNWdUbnl0bWpiS2VLeXhYeXEtZFNXTHRTRWNubVFka2phZ1gzT3FIejlKNFpjcXo2Q2lDa2diYnFQcm10bTJOZzBRUHYwRW8yUTlYVTc3TWpMYTMyQ0MwUF96eEhQYTQydnVLTnM2ZWZmX2R",
    "https://news.google.com/rss/articles/CBMilwFBVV95cUxQU1NscmxxcXFVLUMyeGctajFhd196RHpwekF4NHkwVDBYNC13cTBuUjlCbHBaY3hkZG9EOF9YanRuVEJFNGJyYW5lZUdaNmlYNnlyQ0hpTF9LczBaUk52ZzFHQ1FmRzhWNGQtLV9Xb1JmV3NpRDN",
    "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5aM1B2aWVERFE0aUtnZ1lfQ3ZCV0ppRkE3LXRWemJ0bDFhNmdIM3Q3cURMeUhrRXdkZWV1UnFEV3kzaUNYSE9MS0NrUzVrUQ?oc=5",
    "https://news.google.com/rss/articles/CBMic0FVX3lxTE1FUEZuSDdIY3RfN2gtZl9DSjV3aWttU2l6YjVRckVuWW4xLUhJMlotM0g2NnF5U1V1dVAwaURtX0o3Y0ROamI3bjhMenhjQVR3MlZnTnpQMmtfdFdCdkhHZ0p6M0ZBMVpzYUJUVWJTeHVTdDg?oc=",
@@ -1266,7 +1266,11 @@
    "https://news.google.com/rss/articles/CBMib0FVX3lxTFBpTU52SjB6SzdHTE1KMEpDWDNiejVOY1p4OHZXRTlYNlpCUUNucGJSLW01dWRlekNORU9xVjc0bzF5U3oyNDNPNENWS3hEUHZEa2F3QjBZR1NXOXRHOExhVXhSaVFqN0ZuSHg0REZtSQ?oc=5",
    "https://news.google.com/rss/articles/CBMicEFVX3lxTE1MNVJBNHFsVWdQYnZVcEtWTmtDYWpadThfM1lRQVJ4anFtRXZJckFJTnFaMmtuYWJ3Y3doUEZTaGhfSWxRU0ZVRmlKZXMtUEE0d0F6Z1ZXcU1pYS1JYVoyQ2s5aTNzcEtaTXNzVWk0eXg?oc=5",
    "https://news.google.com/rss/articles/CBMihAFBVV95cUxPX3lpQnBsaUhBbUl0X1ZiekhkOEYtYzdYdVpNWjF1blZqLWQ5eHp3TVVHeXJ1MmRVYXpWUi11R1I2ZnNoSWI1RnQ5MVFPSXZzNFJtY1F0OHR3S1FsbW5MZ2pLUUxldE9RUVJtekJTaDdBcEx3by1",
-   "https://news.google.com/rss/articles/CBMib0FVX3lxTE5DZzBjd0hpblFJNTg3T0NTNTJCTVZZWkNZQ3dWVHVFYkRUQnZOdFZkY0JZVTdiZmtBNlN6REgxMmZtVHltaVpTV1FWSjRac25LcGpXVFhneUNUcm1USElUejBfUFNkaUpaanA1dTlXMNIBb0FVX3l"
+   "https://news.google.com/rss/articles/CBMib0FVX3lxTE5DZzBjd0hpblFJNTg3T0NTNTJCTVZZWkNZQ3dWVHVFYkRUQnZOdFZkY0JZVTdiZmtBNlN6REgxMmZtVHltaVpTV1FWSjRac25LcGpXVFhneUNUcm1USElUejBfUFNkaUpaanA1dTlXMNIBb0FVX3l",
+   "https://news.google.com/rss/articles/CBMigAFBVV95cUxPcUctOV9qY2F1dFJ0U0owdDJfS2NyQTBjS2h1OUdlMmROSzlWemdHdU5IcG5XZ2pBV1hCZ3FtRHNZbWNkR21EdjhySko5akJucnRmMlluUTcwRWlwX1M4Zml5VjZjV2VmQVFZb3FUZGVDYjEtT0Y",
+   "https://news.google.com/rss/articles/CBMic0FVX3lxTE1FUzExcmo3RzhUM2tDcnozbDBHX2l4Vms5cDZ0UkZHekhxbzhySmVfMHBDZVllaE9vUWo5VjYwOWFNZmc4bktnNUVaNDZhRC1ubzR5QXZtUENsdGlvb1FCZ3lyVWxBZG53VWVnZ0dFaEEyTDg?oc=",
+   "https://news.google.com/rss/articles/CBMibEFVX3lxTFBTV3dhWlRlMWF3TU82dmx6NXp1ZjduUE5CWmJVRlQ5RHFTdEVnamJOdi0tM241Sjc2aUU3RElKMnc3blZYS3N5QVdUTlhYUlBhZV9UazkydnhvRk95Z2pXZU4wazJ6TW01UVJMNg?oc=5",
+   "https://news.google.com/rss/articles/CBMib0FVX3lxTE5iVzVVYmdYbjNQaWpSdnp6YnlVVVF6QnBIRDhnR0ZvUXc2eHZrU2JIUFRmR0E0Y3Nwc1ZoZFM2RU8ycXNfZWVVYjRCMlFJdFdCc3pocl92elIxbkhLZ2E5ZURBME93b3dGOVcxOUtYYw?oc=5"
   ],
   "news:458870": [
    "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80N2M2OWE4ZUE0Tko4b2JhSkdJaHFFemlZQWI0Y04xQWV2TTB4Z0NXdnozMlhMeklnVVJOWk9FS2s1YVczQUctZFNTY3JsSmRDdnJadnAxNV8yNFXSAVtBVV95cUxPNDdjNjlhOGVBNE5KOG9iYUp",
@@ -3799,7 +3803,9 @@
    "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBYUXZkdkhvQUF4RzNOM3JnMGx6eDlaRXBOUzhEZ1htQ3U2QS05VHEtcWFibmUydldHYk9QZHlTbXAzdlVmUTNRZjl4YXFTbDRJb29FYk5B?oc=5",
    "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBvRUdUVm8tS3FhX1NkZVlaRXIzbmw4VTNDWkpJTWpEUnVNSWxKQk9OaEVRSjl0a09ubXVFeFhHd2ZybGNfRHNDVWlBUQ?oc=5",
    "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1NRmpaTU4xanZjZGptU0FuZTVPVEppRUNwWTg2NFJGeHU1amxWejc2NmJUSGtha2V2RERyVzVaTTk3Sm1sUVctTnFkc0hkVk1GOU8tbUtWOEdHclU0a01OM2J6RGNSdw?oc=5",
-   "https://news.google.com/rss/articles/CBMiZkFVX3lxTE92M3hGYlZtQ2hndm9vWGZZc3JuYkFYN1U4dkM5bU5DazdRX0d2dzE5Yy04NTloQ1F3UW1sT3Q2WDRJUVM0LVpReURBQXF5X1RscVRIVVNQajBydW9tcFN0NjRYRE1HZw?oc=5"
+   "https://news.google.com/rss/articles/CBMiZkFVX3lxTE92M3hGYlZtQ2hndm9vWGZZc3JuYkFYN1U4dkM5bU5DazdRX0d2dzE5Yy04NTloQ1F3UW1sT3Q2WDRJUVM0LVpReURBQXF5X1RscVRIVVNQajBydW9tcFN0NjRYRE1HZw?oc=5",
+   "https://news.google.com/rss/articles/CBMic0FVX3lxTFBaUnZEb0gtcDBYcE5fMUpUY0NINVp4TklCS3RES2dYUVlYVnpQUDBaXzFKZGFMQWRfYTlvTkxFR0tzcEs4UHlmRW9ZUWI4RmJvellnbDdLX2phb0xaTFVJV2diZmk5cW9uWmxidW9ELWk2aFE?oc=",
+   "https://news.google.com/rss/articles/CBMibEFVX3lxTFBJLTVtbTNSWmgtdUdncWlJaUEtSVdtMHg5bmxLZ3pYQ0V6NjJBUndJN3ZiejZQYzkxN1ZBbno3TldkMno4WDNTc0xLSjBlUmNxdlAyZDVsVlhuTVZ5TXh1YnRPVmdSTG52SE5heg?oc=5"
   ],
   "dart:053610": [
    "20260810000511",
@@ -3952,13 +3958,10 @@
    "20261008000590",
    "20261102900841",
    "20261104000360",
-   "20261113001550"
+   "20261113001550",
+   "20261209000468"
   ],
   "title:222800": [
-   "심텍청주신공장다음달착공개시ai메모리기판증설공사단계로",
-   "10곳중6곳순이익흑자심텍개선폭가장커",
-   "삼전닉스향매출34뛴심텍3796억원시설증설에현금창출력시험대",
-   "심텍두산전자대덕전자산업부2026년세계일류상품선정",
    "충북도정책자문위ai과학분과공정혁신시뮬레이션센터심텍방문",
    "심텍호실적뒤차익매물에1241급락",
    "기판3대장심텍두산대덕나란히세계일류입증등",
@@ -4014,7 +4017,11 @@
    "심텍영구cbbw로3000억조달금리스텝업변수",
    "코스닥4대낙폭에710선무너져주성엔지니어링심텍등하락",
    "씨티은행내년코스피목표7500낮춰삼전심텍코스맥스추천",
-   "심텍소캠중심판가상승고부가제품출하등으로수익성개선"
+   "심텍소캠중심판가상승고부가제품출하등으로수익성개선",
+   "심텍222800손절가이탈알림",
+   "심텍홀딩스등심텍지분3391에서3327로변동",
+   "심텍홀딩스등보유주식13532029주로변동지분율3391에서3327로",
+   "코스닥약보합에720선위태심텍리노공업등하락"
   ],
   "title:475150": [
    "sk이터닉스5077억규모전력공급계약매출액대비13167",
@@ -4376,7 +4383,6 @@
    "ai데이터센터가키운mlcc시장삼성전기삼화콘덴서폭풍매수"
   ],
   "title:388210": [
-   "김영신기정원장씨엠티엑스방문매출고용성장세놀라워지역경제에큰도움",
    "김영신기정원장씨엠티엑스찾아글로벌진출방안모색",
    "중기기술정보진흥원반도체소재기업씨엠티엑스방문",
    "기정원반도체부품기업씨엠티엑스성장현장점검",
@@ -4435,7 +4441,8 @@
    "대구시교육청구미씨엠티엑스서찾아가는교육감기업ceo간담회열어",
    "cmtx7000만불수출의탑수상6년연속기록경신",
    "씨엠티엑스7천만불수출의탑6년연속수상등급높여",
-   "씨엠티엑스제63회무역의날7천만불탑수상"
+   "씨엠티엑스제63회무역의날7천만불탑수상",
+   "씨엠티엑스산업은행보유비율663에서499로481834주보유"
   ],
   "title:053610": [
    "프로텍053610",
@@ -4601,7 +4608,8 @@
    "https://news.google.com/rss/articles/CBMib0FVX3lxTE1xT1NrMm5jdnBDeGhoei01UjI0TmRGR085bnRvUjE4cm9aVTRmLVljNURGUWRKaW84NEVWRG1zZDdMSU8xelZLbGJpbUxveUF2eHRZeFdZXzN1MWZwbmtKSWlnX2ZXSG1TLXVOeUJGWdIBb0FVX3l",
    "https://news.google.com/rss/articles/CBMibEFVX3lxTE0zVDItekJfbVdoNHhsNjFWb1p0d05tVG9IWHRCemJkYTJmN2xzcE9Zc3U3U25XZkRzVVFTRFJoa1lXWHVMa05uVS1ndkJFZllZdmRGNE9fT0I3cERkbjFIb2JyV0NIQ2dNZnBwLdIBcEFVX3lxTE9",
    "https://news.google.com/rss/articles/CBMia0FVX3lxTE9DOF94MFZGaUpiWlo0eVlPU2RUU08zVzRucWh3OFJSZ0gwd2NRbmdRWGpoYk5jRDZGMms4VTBnTzB4YW9IazRMYUZrdE9ENFZ4cGxuT0NiWE5TX0VVeThEeWYtekFZQ2VVSmc40gFvQVVfeXFMTXF",
-   "https://news.google.com/rss/articles/CBMiakFVX3lxTE9lNkhuUDlQd29uNTQzX2VrMVJETG8wUGVUaTJEVDdXc1BMRjVJWTNXQVd2MWVxYnRGQ08tTmI2YnRFOTRBcnAwQmk1Vi00SVI5bGVTRGpCTUJmN21yeTN2VFpqclo2T0hvVVE?oc=5"
+   "https://news.google.com/rss/articles/CBMiakFVX3lxTE9lNkhuUDlQd29uNTQzX2VrMVJETG8wUGVUaTJEVDdXc1BMRjVJWTNXQVd2MWVxYnRGQ08tTmI2YnRFOTRBcnAwQmk1Vi00SVI5bGVTRGpCTUJmN21yeTN2VFpqclo2T0hvVVE?oc=5",
+   "https://news.google.com/rss/articles/CBMib0FVX3lxTE5iVzVVYmdYbjNQaWpSdnp6YnlVVVF6QnBIRDhnR0ZvUXc2eHZrU2JIUFRmR0E0Y3Nwc1ZoZFM2RU8ycXNfZWVVYjRCMlFJdFdCc3pocl92elIxbkhLZ2E5ZURBME93b3dGOVcxOUtYYw?oc=5"
   ],
   "news:0158S0": [
    "https://news.google.com/rss/articles/CBMibEFVX3lxTE5WRVNjaTUzUUlCVVN1V0FFMkRCbU9ObEl2Q0dqWklxV3dXcVloNm1nampMdHJyV1ZMQ2tmcnBTNnluUkdCMFFHR2ZIalYwUzdyb1ZHTGR6cmNIeWpUOGtnRE52SHZhQTNlbDYtWQ?oc=5",
@@ -4644,7 +4652,9 @@
    "https://news.google.com/rss/articles/CBMibEFVX3lxTE1sYUhjR0t3UHBHWXZYVVZkZTNnZVRBaWJjNFVQTnNCUzFBbm9ZMUFwYXFjb2trbGJtYTBFTVdjNkNYaThwR1d4MkstRUpnNmU0RlZ1OVFabm93U19CcF92dUJWNWhTT2xOMnZfWNIBbEFVX3lxTE1",
    "https://news.google.com/rss/articles/CBMiaEFVX3lxTFA5ckFmZ0M4Mk1TSXowM1g5WmpxUlhpSGhKRmpnWkNFM2JkNkUwek5KVXh3cDd1cEphb292RTVEcWpLb2xaUjNpZGx0OXNocjNGeUJRZXVlZ1EwNVZHMnFXbktKR2FDTDFK?oc=5",
    "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5XZ2diZEp5b0pGOWg3SndCUTBpZV91eTBBV25pQmhCcmtHLVVpS3RDRV9wLXlsclBELThpSlE4czZEMUpYM0g5VFR3MEllSGNWMG9UNzRtS0ZOZ244OVBJYg?oc=5",
-   "https://news.google.com/rss/articles/CBMid0FVX3lxTE5sakRnaHMzTkxOY04wVmhydEo2ZjQ0OWRuRDdGaGN3VkUyQ0tGUnJqc2FQbGZyUEl3WjNNZ2NSUlFFVzB1alVhbWtZeUJ2S3lWVkNyTFpDYW4xbEJWanJOTGpFUDNEbG51aDQ2UW5mTXdQWmVWdHV"
+   "https://news.google.com/rss/articles/CBMid0FVX3lxTE5sakRnaHMzTkxOY04wVmhydEo2ZjQ0OWRuRDdGaGN3VkUyQ0tGUnJqc2FQbGZyUEl3WjNNZ2NSUlFFVzB1alVhbWtZeUJ2S3lWVkNyTFpDYW4xbEJWanJOTGpFUDNEbG51aDQ2UW5mTXdQWmVWdHV",
+   "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9SZDZkejhTelVNZEdWOW5DYXNzM2lRWlQxSVFGa2dfZ2FWcl9ZQkdKalJiTTlwSm5wclJmekw0ekthUHp0d3RzOFZ0NURJdVhLMFdrNmRlcUwzN0dCenVZbzZwMlN2emVT0gFsQVVfeXFMTWxhSGN",
+   "https://news.google.com/rss/articles/CBMibEFVX3lxTFA1dE9ka3V0Q0wwRGZZcmxQMlFvbTdkU2JZS1BKdDB4VThoN2x4eVlEVnNIMXIzaURjWVRfV1RYQ19ub1dkSmNuVWp3UkVMaTlfb3VlR3p2V1JHZkJ1dzY1VFk0SzBtbFNvQnBXQ9IBbEFVX3lxTFA"
   ],
   "title:058470": [
    "반도체테스트소켓수요급증리노공업isc티에스이성장기대",
@@ -4671,7 +4681,8 @@
    "리노공업노사안정적공급무결점품질상생협약",
    "리노공업노사합의완료에리드타임정상화소켓수주물량이탈은루머",
    "고용부리노공업노사상생협약체결식참석반도체업계현안청취",
-   "평균급여302오른이듬해리노공업첫단협잠정합의까지183일"
+   "평균급여302오른이듬해리노공업첫단협잠정합의까지183일",
+   "코스닥약보합에720선위태심텍리노공업등하락"
   ],
   "title:0158S0": [
    "엘리스1567상승오후5만8300원",
@@ -4698,7 +4709,8 @@
    "엘리스온라인평가솔루션에ai커닝탐지기능추가",
    "엘리스그룹부정행위탐지강화머스크비트코인낙관론재확인",
    "엘리스그룹최신판단ai로시험부정행위잡는다스마트안경탐지기술고도화",
-   "엘리스그룹ai시험부정행위탐지기술고도화스마트안경까지감지"
+   "엘리스그룹ai시험부정행위탐지기술고도화스마트안경까지감지",
+   "엘리스3300억투자gpu수요확보관건"
   ],
   "dart:0158S0": [
    "20261202900118"
