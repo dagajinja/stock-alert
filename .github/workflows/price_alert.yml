@@ -1,13 +1,20 @@
-name: 매수 검토가 알림
+name: 장중 감시 (매수 검토가 + 섹터 급등)
 
-# 장중 10분마다 확인(GitHub 예약은 몇 분 늦을 수 있음). 15:40 이후 한 번 더 돌아 정규장 종가로 확인.
+# 2026-12-09 변경: 10분마다 깨우는 예약이 GitHub에서 하루 1번꼴로만, 그것도 장 밖 시간에 실행됐음
+# (11/30~12/7 장중 실행 사실상 0회 → 현대모비스 350,000원 이하 구간을 12/7 오후에야 알림).
+# 이제 하루 다섯 번 깨우고, 깨어난 실행이 장 마감(15:35)까지 5분마다 직접 반복한다.
+# 앞 실행이 돌고 있으면 다음 예약은 대기했다가 앞 실행이 끝난 뒤 바로 끝난다(중복 알림 없음).
 on:
   schedule:
-    - cron: '*/10 0-6 * * 1-5'   # 09:00~15:50 KST
+    - cron: '40 23 * * 0-4'   # 08:40 KST
+    - cron: '20 0 * * 1-5'    # 09:20
+    - cron: '30 1 * * 1-5'    # 10:30
+    - cron: '0 3 * * 1-5'     # 12:00
+    - cron: '30 4 * * 1-5'    # 13:30
   workflow_dispatch:
     inputs:
       mode:
-        description: 'test(지금 가격 위치를 텔레그램으로 보내 연결 확인) / run'
+        description: 'test(가격 위치를 텔레그램으로 보내 연결 확인) / run(지금부터 장 마감까지 감시)'
         required: true
         default: 'test'
 
@@ -15,34 +22,27 @@ permissions:
   contents: write
 
 concurrency:
-  group: price-alert
+  group: intraday
   cancel-in-progress: false
 
 jobs:
-  check:
+  watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: 실행
+      - name: 감시
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.mode }}" = "test" ]; then
             python price_alert.py test
           else
-            python price_alert.py
-          fi
-      - name: 발송 기록 저장
-        run: |
-          if [ -n "$(git status --porcelain price_state.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add price_state.json
-            git commit -m "price alert state"
-            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+            python intraday.py
           fi
