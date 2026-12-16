@@ -14,3 +14,4 @@ j = r.json(); out["dart_multi"] = {"status": j.get("status"), "msg": j.get("mess
     "sample": [(x.get("account_nm"), x.get("fs_div"), x.get("sj_div"), x.get("thstrm_amount"), x.get("rcept_no")) for x in j.get("list", [])[:12]]}
 print(json.dumps(out, ensure_ascii=False, indent=1))
 json.dump(out, open("model/diag.json", "w"), ensure_ascii=False, indent=1)
+# Thu Dec 17 03:02:15 KST 2026
