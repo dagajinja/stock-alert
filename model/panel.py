@@ -165,7 +165,7 @@ def fundamentals(df):
 
 def universe(df):
     common = df["code"].str[-1].eq("0") & ~df["name"].str.contains("스팩|리츠|REIT", na=False)
-    bad = df["sect"].fillna("").str.contains("관리|정리|환기|주의")
+    bad = df["sect"].fillna("").str.contains("관리|정리|환기|주의|SPAC")
     return (common & ~bad & ~df["halt"] & (df["age"] >= 120) & (df["raw_close"] >= 2000)
             & (df["cap"] >= 5e10) & (df["val20"] >= 2e9))
 
