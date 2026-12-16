@@ -75,6 +75,8 @@ jobs:
       - run: pip install pandas pyarrow numpy numba lightgbm scikit-learn requests
       - uses: actions/download-artifact@v4
         with: {path: model/work, merge-multiple: true}
+      - name: model-data 받기(시점 절단 검사용 원자료)
+        run: git fetch --depth 1 origin model-data && git --work-tree=model checkout FETCH_HEAD -- data
       - working-directory: model
         env: {THREADS: '4'}
         run: |

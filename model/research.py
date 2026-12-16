@@ -26,7 +26,10 @@ os.makedirs("work", exist_ok=True); os.makedirs("results", exist_ok=True); os.ma
 
 
 def load():
-    df = pd.read_parquet("work/panel.parquet")
+    import pyarrow.parquet as pq
+    drop = {"sect", "close", "chg", "vol", "val", "val20", "val60", "event", "fdate", "halt", "lo252", "ma5"}
+    cols = [c for c in pq.ParquetFile("work/panel.parquet").schema.names if c not in drop]
+    df = pd.read_parquet("work/panel.parquet", columns=cols)
     df = df.sort_values(["code", "date"], ignore_index=True)
     df["kosdaq"] = (df["market"] == "KOSDAQ").astype(int)
     s = scenes(df); df = pd.concat([df, s], axis=1)
@@ -201,10 +204,10 @@ def regimes(t):
 def pit_test(df, cal, n_dates=5, n_codes=300):
     """시점 절단 재계산: D 이후를 지운 원자료로 피처를 다시 만들어 전체 자료 피처와 비교"""
     import panel
-    raw = panel.load_prices()
     rng = np.random.default_rng(11)
-    codes = rng.choice(raw["code"].unique(), min(n_codes, raw["code"].nunique()), replace=False)
-    raw = raw[raw.code.isin(codes)]
+    allc = df["code"].unique()
+    codes = rng.choice(allc, min(n_codes, len(allc)), replace=False)
+    raw = panel.load_prices(codes)
     full = panel.features(panel.adjust(raw.copy()))
     cols = [c for c in BASE if c in full and not c.startswith(("m_", "breadth", "rs", "cap_rank", "kosdaq"))]
     worst = 0.0; bad = []
@@ -223,6 +226,8 @@ def cmd_select():
     df, cal = load()
     grid = []
     for k, (u, d, h) in enumerate(COMBOS):
+        if not os.path.exists(f"work/oos_{k}.parquet"):
+            assert os.environ.get("DEBUG_PARTIAL"), f"oos_{k} 없음"; continue
         o = pd.read_parquet(f"work/oos_{k}.parquet")
         for n in NS:
             for f in FILTERS:

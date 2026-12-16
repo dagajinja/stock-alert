@@ -8,8 +8,9 @@ DATA = os.environ.get("MODEL_DATA", "data")
 os.makedirs("work", exist_ok=True)
 
 
-def load_prices():
-    df = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(f"{DATA}/krx_*.parquet"))], ignore_index=True)
+def load_prices(codes=None):
+    flt = [("code", "in", list(codes))] if codes is not None else None
+    df = pd.concat([pd.read_parquet(f, filters=flt) for f in sorted(glob.glob(f"{DATA}/krx_*.parquet"))], ignore_index=True)
     df["date"] = pd.to_datetime(df["date"])
     df = df.drop_duplicates(["code", "date"]).sort_values(["code", "date"], ignore_index=True)
     # 거래정지일: 시가·고가·저가가 0 → 종가로 채우고 표시
@@ -58,7 +59,7 @@ def features(df):
     df["lo252"] = g["alow"].transform(lambda s: s.rolling(252, min_periods=120).min())
     df["d_hi252"] = c / df["hi252_prev"] - 1
     df["d_lo252"] = c / df["lo252"] - 1
-    lr = np.log(c).groupby(df["code"]).diff()
+    lr = np.log(c).groupby(df["code"]).diff().round(10)   # 수정계수 스케일과 무관하게 같은 값(시점 절단 검사)
     df["vol20"] = lr.groupby(df["code"]).transform(lambda s: s.rolling(20, min_periods=15).std())
     df["vol20_pct"] = df.groupby("code")["vol20"].transform(lambda s: s.rolling(120, min_periods=60).rank(pct=True))
     df["val5"] = g["val"].transform(lambda s: s.rolling(5, min_periods=5).mean())
