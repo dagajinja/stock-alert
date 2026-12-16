@@ -77,7 +77,11 @@ jobs:
         with: {path: model/work, merge-multiple: true}
       - working-directory: model
         env: {THREADS: '4'}
-        run: python research.py select && python verify.py
+        run: |
+          mkdir -p results
+          set -o pipefail
+          python research.py select 2>&1 | tee results/select_log.txt
+          python verify.py 2>&1 | tee results/verify_log.txt
       - name: 결과 커밋
         if: always()
         run: |
@@ -99,7 +103,11 @@ jobs:
         with: {name: panel, path: model/work}
       - working-directory: model
         env: {THREADS: '4'}
-        run: python research.py holdout && python research.py final
+        run: |
+          mkdir -p results
+          set -o pipefail
+          python research.py holdout 2>&1 | tee results/holdout_log.txt
+          python research.py final 2>&1 | tee results/final_log.txt
       - name: 결과 커밋
         if: always()
         run: |
