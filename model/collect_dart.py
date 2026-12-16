@@ -1,0 +1,50 @@
+# -*- coding: utf-8 -*-
+"""OpenDART 분기 실적(매출·영업이익·지배순이익) 2015~ 수집. 공시 접수일(rcept_no 앞 8자리) = 시장이 알게 된 날.
+연결(CFS) 우선, 없으면 별도(OFS). 4분기는 사업보고서 연간값 - 3분기 누적으로 만든다(build 단계).
+상장폐지 회사도 넣기 위해 corpCode.xml 전체를 받고, 종목코드가 비어 있는 회사는 KRX 이름으로 매칭한다(build 단계)."""
+import os, io, sys, time, zipfile, xml.etree.ElementTree as ET
+import requests, pandas as pd
+
+KEY = os.environ["DART_API_KEY"].strip()
+B = "https://opendart.fss.or.kr/api"
+
+def corp_codes():
+    z = zipfile.ZipFile(io.BytesIO(requests.get(f"{B}/corpCode.xml", params={"crtfc_key": KEY}, timeout=120).content))
+    root = ET.fromstring(z.read(z.namelist()[0]))
+    return pd.DataFrame([{k: (e.findtext(k) or "").strip() for k in ("corp_code", "corp_name", "stock_code", "modify_date")}
+                         for e in root.iter("list")])
+
+ACC = {"매출액": "rev", "수익(매출액)": "rev", "영업수익": "rev", "매출": "rev",
+       "영업이익": "op", "영업이익(손실)": "op", "당기순이익": "ni", "당기순이익(손실)": "ni"}
+
+def main():
+    os.makedirs("out", exist_ok=True)
+    cc = corp_codes(); cc.to_parquet("out/dart_corp.parquet", index=False)
+    names = set(pd.concat([pd.read_parquet(f) for f in sys.argv[1:]])["name"]) if len(sys.argv) > 1 else set()
+    pick = cc[(cc.stock_code != "") | (cc.corp_name.isin(names))]
+    codes = list(pick.corp_code.unique()); print("대상 회사", len(codes), flush=True)
+    rows, calls = [], 0
+    for y in range(2015, 2027):
+        for rc in ("11013", "11012", "11014", "11011"):
+            for i in range(0, len(codes), 100):
+                p = {"crtfc_key": KEY, "corp_code": ",".join(codes[i:i+100]), "bsns_year": y, "reprt_code": rc}
+                for t in range(4):
+                    try:
+                        j = requests.get(f"{B}/fnlttMultiAcnt.json", params=p, timeout=60).json(); break
+                    except Exception as e:
+                        print("재시도", e); time.sleep(3)
+                else: continue
+                calls += 1
+                if j.get("status") == "020": print("한도 초과", y, rc); time.sleep(60)
+                for r in j.get("list", []):
+                    k = ACC.get(r.get("account_nm", "").replace(" ", ""))
+                    if not k or r.get("sj_div") not in ("IS", "CIS"): continue
+                    rows.append({"corp_code": r["corp_code"], "year": y, "rc": rc, "fs": r.get("fs_div"),
+                                 "acc": k, "rcept_no": r.get("rcept_no"),
+                                 "cur": r.get("thstrm_amount"), "cum": r.get("thstrm_add_amount")})
+            print(y, rc, len(rows), "calls", calls, flush=True)
+    df = pd.DataFrame(rows)
+    df.to_parquet("out/dart_fin.parquet", index=False); print("완료", len(df))
+
+if __name__ == "__main__":
+    main()

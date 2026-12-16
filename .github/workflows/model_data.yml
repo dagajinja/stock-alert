@@ -1,0 +1,74 @@
+name: 예측모델 데이터 수집 (KRX 2015~ · DART)
+
+# model/trigger_data.txt 를 고쳐 커밋하거나 Actions에서 Run workflow 로 실행.
+# 결과는 model-data 브랜치(data/krx_YYYY.parquet 등)에 저장된다. main 브랜치는 건드리지 않는다.
+on:
+  workflow_dispatch:
+    inputs:
+      years: {description: '수집 연도(공백 구분, 비우면 2015~올해)', required: false, default: ''}
+  push:
+    branches: [main]
+    paths: ['model/trigger_data.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  krx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        year: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install requests pandas pyarrow
+      - working-directory: model
+        env: {KRX_API_KEY: '${{ secrets.KRX_API_KEY }}'}
+        run: python collect_krx.py ${{ matrix.year }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'krx-${{ matrix.year }}', path: model/out/*.parquet, retention-days: 7}
+
+  dart:
+    needs: krx
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install requests pandas pyarrow
+      - uses: actions/download-artifact@v4
+        with: {path: model/out, merge-multiple: true}
+      - working-directory: model
+        env: {DART_API_KEY: '${{ secrets.DART_API_KEY }}'}
+        run: python collect_dart.py out/krx_*.parquet
+      - uses: actions/upload-artifact@v4
+        with: {name: 'dart', path: 'model/out/dart_*.parquet', retention-days: 7}
+
+  save:
+    needs: [krx, dart]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/download-artifact@v4
+        with: {path: incoming, merge-multiple: true}
+      - name: model-data 브랜치에 저장
+        run: |
+          ls -la incoming
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin model-data; then
+            git fetch --depth 1 origin model-data && git checkout -B model-data FETCH_HEAD
+          else
+            git checkout --orphan model-data && git rm -rf -q .
+          fi
+          mkdir -p data && cp incoming/*.parquet data/
+          git add data && git commit -m "모델 데이터 수집 $(date +%F)" && git push origin model-data
