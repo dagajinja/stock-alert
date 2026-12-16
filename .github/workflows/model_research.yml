@@ -36,7 +36,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install pandas pyarrow numpy numba lightgbm scikit-learn
       - name: model-data 받기
-        run: git fetch --depth 1 origin model-data && git --work-tree=model checkout FETCH_HEAD -- data && ls -la model/data
+        run: git fetch --depth 1 origin model-data && git archive FETCH_HEAD data | tar -x -C model && ls -la model/data
       - working-directory: model
         run: python panel.py
       - uses: actions/upload-artifact@v4
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {path: model/work, merge-multiple: true}
       - name: model-data 받기(시점 절단 검사용 원자료)
-        run: git fetch --depth 1 origin model-data && git --work-tree=model checkout FETCH_HEAD -- data
+        run: git fetch --depth 1 origin model-data && git archive FETCH_HEAD data | tar -x -C model
       - working-directory: model
         env: {THREADS: '4'}
         run: |
@@ -89,7 +89,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add model/results && git commit -m "예측모델 개발 구간 결과(선택·장면 성적표·기준선·누수 검사)" && git pull --rebase && git push || echo 변경 없음
+          git reset -q && git add model/results && git commit -m "예측모델 개발 구간 결과(선택·장면 성적표·기준선·누수 검사)" -- model/results && git pull --rebase && git push || echo 변경 없음
 
   holdout:
     needs: [stage, panel]
@@ -115,4 +115,4 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add model/results model/models && git commit -m "예측모델 봉인 12개월 평가 + 최종 모델" && git pull --rebase && git push || echo 변경 없음
+          git reset -q && git add model/results model/models && git commit -m "예측모델 봉인 12개월 평가 + 최종 모델" -- model/results model/models && git pull --rebase && git push || echo 변경 없음
