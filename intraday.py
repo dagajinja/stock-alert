@@ -1,38 +1,64 @@
-# 장중 감시 루프: 한 번 시작하면 15:25까지(또는 5시간 40분) 5분마다
+# 장중 감시 루프 (2026-12-17 릴레이 방식으로 변경)
 #   ① 매수 검토가 알림(price_alert.py)  ② 섹터 급등 초기 알림(sector_surge.py)
-# GitHub 예약(cron)은 고빈도일수록 몇 시간씩 밀리거나 빠져서(11/30~12/7 장중 실행이 사실상 없었음)
-# 하루 몇 번만 깨워 두고 실행 안에서 직접 반복한다.
-import json, time, subprocess, datetime as dt
+# 문제: GitHub 예약(cron)이 3~20시간씩 늦게 도착(12/15 08:40 예약이 12/16 02:02에 시작 등)해서
+#       "제시간에 깨우는" 방식으로는 장중 감시가 비거나 장 시작 전에 시간 제한으로 끝났다.
+# 해결: 실행이 끝나기 전에 다음 실행을 직접 예약(workflow_dispatch)하는 릴레이.
+#       한 번 살아나면 장 밖 시간에는 기다리고, 5시간 30분마다 다음 주자에게 넘긴다 → 예약 지연과 무관하게
+#       평일 09:00~15:40 내내 5분마다 감시. cron은 사슬이 끊겼을 때 되살리는 예비용으로만 쓴다.
+import os, json, time, subprocess, urllib.request, datetime as dt
 import price_alert, sector_surge
 from price_alert import KST
 
 START = time.time()
-LIMIT = 5 * 3600 + 40 * 60
+LIMIT = 5 * 3600 + 30 * 60        # 워크플로 timeout(355분)보다 먼저 넘긴다
+STEP = 300
 
 
 def now(): return dt.datetime.now(KST)
 
 
+def in_session(t):
+    return t.weekday() < 5 and 900 <= t.hour * 100 + t.minute <= 1540
+
+
+def git(*a): return subprocess.run(['git', *a], capture_output=True, text=True)
+
+
 def commit(msg):
-    if subprocess.run(['git', 'status', '--porcelain', 'price_state.json', 'sector_state.json'], capture_output=True, text=True).stdout.strip():
-        subprocess.run(['git', 'add', 'price_state.json', 'sector_state.json'])
-        subprocess.run(['git', 'commit', '-qm', msg])
+    if git('status', '--porcelain', 'price_state.json', 'sector_state.json').stdout.strip():
+        git('add', 'price_state.json', 'sector_state.json'); git('commit', '-qm', msg)
         for _ in range(3):
-            if subprocess.run(['git', 'pull', '--rebase', '-q']).returncode == 0 and subprocess.run(['git', 'push', '-q']).returncode == 0:
+            if git('pull', '--rebase', '-q').returncode == 0 and git('push', '-q').returncode == 0:
                 break
             time.sleep(5)
 
 
+def relay():
+    """다음 실행을 예약. GITHUB_TOKEN으로 만든 workflow_dispatch는 GitHub가 허용하는 예외라 바로 대기열에 들어간다."""
+    repo, tok = os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GH_TOKEN')
+    if not (repo and tok): print('릴레이 정보 없음'); return False
+    req = urllib.request.Request(
+        f'https://api.github.com/repos/{repo}/actions/workflows/price_alert.yml/dispatches',
+        data=json.dumps({'ref': 'main', 'inputs': {'mode': 'run'}}).encode(), method='POST',
+        headers={'Authorization': f'Bearer {tok}', 'Accept': 'application/vnd.github+json'})
+    for _ in range(3):
+        try:
+            urllib.request.urlopen(req, timeout=30); print('다음 주자 예약 완료', now()); return True
+        except Exception as e:
+            print('릴레이 실패', e); time.sleep(10)
+    return False
+
+
 def main():
-    t = now()
-    if t.weekday() >= 5: print('주말'); return
+    print('시작', now())
     try: sst = json.load(open('sector_state.json', encoding='utf-8'))
     except Exception: sst = {}
-    ctx = {}
-    while True:
+    ctx, was_in = {}, False
+    while time.time() - START < LIMIT:
         t = now(); hm = t.hour * 100 + t.minute
-        if hm > 1540 or time.time() - START > LIMIT: break
-        if hm >= 900:
+        if in_session(t):
+            git('pull', '--rebase', '-q')              # 매 회차 최신 검토가(price_levels.json) 반영
+            was_in = True
             price_alert.NOW = t
             try: price_alert.main()
             except Exception as e: print('price_alert 오류', e)
@@ -42,8 +68,10 @@ def main():
                         json.dump(sst, open('sector_state.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
                 except Exception as e: print('sector 오류', e)
             commit(f'intraday state {t:%m/%d %H:%M}')
-            if hm >= 1535: break           # 장 마감 뒤 정규장 종가로 한 번 더 확인하고 끝
-        time.sleep(300)
+        else:
+            if was_in: ctx = {}; was_in = False    # 장 끝 → 다음 장까지 대기
+        time.sleep(STEP if in_session(now()) else 60)
+    relay()
 
 
 if __name__ == '__main__':

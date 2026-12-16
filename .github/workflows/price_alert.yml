@@ -4,8 +4,15 @@ name: 장중 감시 (매수 검토가 + 섹터 급등)
 # (11/30~12/7 장중 실행 사실상 0회 → 현대모비스 350,000원 이하 구간을 12/7 오후에야 알림).
 # 이제 하루 다섯 번 깨우고, 깨어난 실행이 장 마감(15:35)까지 5분마다 직접 반복한다.
 # 앞 실행이 돌고 있으면 다음 예약은 대기했다가 앞 실행이 끝난 뒤 바로 끝난다(중복 알림 없음).
+# 2026-12-17 변경: 예약이 3~20시간씩 늦게 와서(12/15 08:40 예약 → 12/16 02:02 시작) 장중이 비었음.
+# intraday.py가 끝나기 직전에 다음 실행을 스스로 예약하는 릴레이로 바꿈(24시간 이어짐, 장 밖에는 대기만).
+# 아래 cron은 사슬이 끊겼을 때 되살리는 예비용. 이미 돌고 있으면 대기열 1개만 남고 나머지는 자동 취소된다.
 on:
+  push:
+    branches: [main]
+    paths: ['intraday.py', '.github/workflows/price_alert.yml']
   schedule:
+    - cron: '17 */3 * * *'    # 예비 되살리기(3시간마다)
     - cron: '40 23 * * 0-4'   # 08:40 KST
     - cron: '20 0 * * 1-5'    # 09:20
     - cron: '30 1 * * 1-5'    # 10:30
@@ -20,6 +27,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: intraday
@@ -28,7 +36,7 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,6 +46,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
