@@ -30,19 +30,23 @@ def main():
     names = set(pd.concat([pd.read_parquet(f) for f in files])["name"]) if files else set()
     pick = cc[(cc.stock_code != "") | (cc.corp_name.isin(names))]
     codes = list(pick.corp_code.unique()); print("대상 회사", len(codes), flush=True)
-    rows, calls = [], 0
+    rows, calls, fails = [], 0, []
     for y in YEARS:
         for rc in ("11013", "11012", "11014", "11011"):
             for i in range(0, len(codes), 100):
                 p = {"crtfc_key": KEY, "corp_code": ",".join(codes[i:i+100]), "bsns_year": y, "reprt_code": rc}
-                for t in range(4):
+                j = None
+                for t in range(8):
                     try:
-                        j = requests.get(f"{B}/fnlttMultiAcnt.json", params=p, timeout=60).json(); break
+                        j = requests.get(f"{B}/fnlttMultiAcnt.json", params=p, timeout=60).json()
                     except Exception as e:
-                        print("재시도", e); time.sleep(3)
-                else: continue
+                        print("재시도", e); time.sleep(5); continue
+                    if j.get("status") == "020":          # 요청 한도 → 기다렸다가 같은 요청을 다시
+                        print("한도, 대기 후 재시도", y, rc, i, flush=True); time.sleep(30 * (t + 1)); j = None; continue
+                    break
                 calls += 1
-                if j.get("status") == "020": print("한도 초과", y, rc); time.sleep(60)
+                if j is None:
+                    fails.append((y, rc, i)); continue
                 for r in j.get("list", []):
                     k = ACC.get(r.get("account_nm", "").replace(" ", ""))
                     if not k or r.get("sj_div") not in ("IS", "CIS"): continue
@@ -50,6 +54,7 @@ def main():
                                  "acc": k, "rcept_no": r.get("rcept_no"),
                                  "cur": r.get("thstrm_amount"), "cum": r.get("thstrm_add_amount")})
             print(y, rc, len(rows), "calls", calls, flush=True)
+    print("실패 묶음", fails)
     df = pd.DataFrame(rows)
     df.to_parquet(f"out/dart_fin{tag}.parquet", index=False); print("완료", len(df))
 
