@@ -21,7 +21,8 @@ ACC = {"매출액": "rev", "수익(매출액)": "rev", "영업수익": "rev", "�
 def main():
     os.makedirs("out", exist_ok=True)
     cc = corp_codes(); cc.to_parquet("out/dart_corp.parquet", index=False)
-    names = set(pd.concat([pd.read_parquet(f) for f in sys.argv[1:]])["name"]) if len(sys.argv) > 1 else set()
+    files = [f for f in sys.argv[1:] if os.path.exists(f)]
+    names = set(pd.concat([pd.read_parquet(f) for f in files])["name"]) if files else set()
     pick = cc[(cc.stock_code != "") | (cc.corp_name.isin(names))]
     codes = list(pick.corp_code.unique()); print("대상 회사", len(codes), flush=True)
     rows, calls = [], 0

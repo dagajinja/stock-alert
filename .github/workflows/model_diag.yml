@@ -16,7 +16,7 @@ jobs:
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           if [ -s model/cancel.txt ]; then for id in $(cat model/cancel.txt); do curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/${{ github.repository }}/actions/runs/$id/cancel; done; fi
-      - env: {KRX_API_KEY: '${{ secrets.KRX_API_KEY }}'}
+      - env: {KRX_API_KEY: '${{ secrets.KRX_API_KEY }}', DART_API_KEY: '${{ secrets.DART_API_KEY }}'}
         run: python model/diag.py
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
