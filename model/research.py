@@ -172,17 +172,17 @@ def baselines(df, cal, sel, k, n_reps=20):
     rng = np.random.default_rng(1)
     out = {"universe_mean": stats(U)}
     rnd, scn, mom = [], [], []
+    G = {di: (g, g[g.cand]) for di, g in U.groupby("di")}
     for rep in range(n_reps):
         a, b = [], []
         for di, kk in days.items():
-            g = U[U.di == di]
+            if di not in G: continue
+            g, gc = G[di]
             if len(g): a.append(g.sample(min(kk, len(g)), random_state=int(rng.integers(1e9))))
-            gc = g[g.cand]
             if len(gc): b.append(gc.sample(min(kk, len(gc)), random_state=int(rng.integers(1e9))))
         rnd.append(stats(pd.concat(a))["mean"]); scn.append(stats(pd.concat(b))["mean"])
     for di, kk in days.items():
-        g = U[U.di == di]
-        mom.append(g.nlargest(kk, "r60"))
+        if di in G: mom.append(G[di][0].nlargest(kk, "r60"))
     out["random_mean_of_20"] = float(np.mean(rnd)); out["random_p95"] = float(np.quantile(rnd, .95))
     out["scene_only_random_mean"] = float(np.mean(scn))
     out["momentum60"] = stats(pd.concat(mom))
