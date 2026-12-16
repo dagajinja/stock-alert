@@ -1,0 +1,23 @@
+name: 예측모델 진단
+on:
+  push:
+    branches: [main]
+    paths: ['model/diag.py', 'model/cancel.txt']
+permissions:
+  contents: write
+  actions: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - name: 취소 요청(있으면)
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          if [ -s model/cancel.txt ]; then for id in $(cat model/cancel.txt); do curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/${{ github.repository }}/actions/runs/$id/cancel; done; fi
+      - env: {KRX_API_KEY: '${{ secrets.KRX_API_KEY }}'}
+        run: python model/diag.py
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add model/diag.json && git commit -m "진단 결과" && git pull --rebase && git push || true
