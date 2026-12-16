@@ -44,7 +44,11 @@ jobs:
     needs: krx
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,9 +58,9 @@ jobs:
         with: {path: model/out, merge-multiple: true}
       - working-directory: model
         env: {DART_API_KEY: '${{ secrets.DART_API_KEY }}'}
-        run: python collect_dart.py out/krx_*.parquet
+        run: python collect_dart.py --year ${{ matrix.year }} out/krx_*.parquet && mv out/dart_corp.parquet out/dart_corp_${{ matrix.year }}.parquet
       - uses: actions/upload-artifact@v4
-        with: {name: 'dart', path: 'model/out/dart_*.parquet', retention-days: 7}
+        with: {name: 'dart-${{ matrix.year }}', path: 'model/out/dart_*_${{ matrix.year }}.parquet', retention-days: 7}
 
   save:
     needs: [krx, dart]
@@ -77,5 +81,16 @@ jobs:
           else
             git checkout --orphan model-data && git rm -rf -q .
           fi
-          mkdir -p data && cp incoming/*.parquet incoming/*.txt data/ 2>/dev/null; ls data
+          mkdir -p data && cp incoming/krx_*.parquet incoming/*.txt data/ 2>/dev/null
+          pip install -q pandas pyarrow
+          python - <<'PY'
+          import glob, pandas as pd
+          f = sorted(glob.glob("incoming/dart_fin_*.parquet"))
+          if f: pd.concat([pd.read_parquet(x) for x in f]).to_parquet("data/dart_fin.parquet", index=False)
+          c = sorted(glob.glob("incoming/dart_corp_*.parquet"))
+          if c: pd.read_parquet(c[-1]).to_parquet("data/dart_corp.parquet", index=False)
+          for x in glob.glob("incoming/dart_fin.parquet") + glob.glob("incoming/dart_corp.parquet"):
+              import shutil; shutil.copy(x, "data/")
+          PY
+          ls -la data
           git add data && git commit -m "모델 데이터 수집 $(date +%F)" && git push origin model-data

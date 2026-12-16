@@ -19,6 +19,11 @@ ACC = {"매출액": "rev", "수익(매출액)": "rev", "영업수익": "rev", "�
        "영업이익": "op", "영업이익(손실)": "op", "당기순이익": "ni", "당기순이익(손실)": "ni"}
 
 def main():
+    """사용: python collect_dart.py [--year 2019] krx 파일들...  (연도를 주면 그 해만 → out/dart_fin_2019.parquet)"""
+    global YEARS
+    args = sys.argv[1:]; tag = ""
+    if args[:1] == ["--year"]:
+        YEARS = [int(args[1])]; tag = f"_{args[1]}"; sys.argv = [sys.argv[0]] + args[2:]
     os.makedirs("out", exist_ok=True)
     cc = corp_codes(); cc.to_parquet("out/dart_corp.parquet", index=False)
     files = [f for f in sys.argv[1:] if os.path.exists(f)]
@@ -46,7 +51,7 @@ def main():
                                  "cur": r.get("thstrm_amount"), "cum": r.get("thstrm_add_amount")})
             print(y, rc, len(rows), "calls", calls, flush=True)
     df = pd.DataFrame(rows)
-    df.to_parquet("out/dart_fin.parquet", index=False); print("완료", len(df))
+    df.to_parquet(f"out/dart_fin{tag}.parquet", index=False); print("완료", len(df))
 
 if __name__ == "__main__":
     main()
