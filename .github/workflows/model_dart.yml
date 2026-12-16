@@ -1,0 +1,50 @@
+name: 예측모델 DART 실적만 수집 (연도별 병렬)
+on:
+  push:
+    branches: [main]
+    paths: ['model/trigger_dart.txt']
+permissions:
+  contents: write
+jobs:
+  dart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install requests pandas pyarrow
+      - name: KRX 이름(상장폐지 회사 매칭용)
+        run: |
+          git fetch -q --depth 1 origin model-data
+          mkdir -p model/out
+          for y in 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026; do git show FETCH_HEAD:data/krx_$y.parquet > model/out/krx_$y.parquet || true; done
+      - working-directory: model
+        env: {DART_API_KEY: '${{ secrets.DART_API_KEY }}'}
+        run: python collect_dart.py --year ${{ matrix.year }} out/krx_*.parquet && mv out/dart_corp.parquet out/dart_corp_${{ matrix.year }}.parquet
+      - uses: actions/upload-artifact@v4
+        with: {name: 'dart-${{ matrix.year }}', path: 'model/out/dart_*_${{ matrix.year }}.parquet', retention-days: 7}
+  save:
+    needs: dart
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: incoming, merge-multiple: true}
+      - run: |
+          pip install -q pandas pyarrow
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth 1 origin model-data && git checkout -B model-data FETCH_HEAD
+          python - <<'PY'
+          import glob, pandas as pd
+          f = sorted(glob.glob("incoming/dart_fin_*.parquet"))
+          pd.concat([pd.read_parquet(x) for x in f]).to_parquet("data/dart_fin.parquet", index=False)
+          pd.read_parquet(sorted(glob.glob("incoming/dart_corp_*.parquet"))[-1]).to_parquet("data/dart_corp.parquet", index=False)
+          print(len(f), "개 연도")
+          PY
+          git add data && git commit -m "DART 실적 연도별 수집" && git push origin model-data
