@@ -6,7 +6,7 @@ from labels import COMBOS, barrier, barrier_slow
 
 sel = json.load(open("results/selection.json", encoding="utf-8"))
 k = sel["selected"]["k"]; u, d, h = COMBOS[k]
-df = pd.read_parquet("work/panel.parquet", columns=["code", "date", "aopen", "ahigh", "alow", "aclose", "univ", "event", "close"])
+df = pd.read_parquet("work/panel.parquet", columns=["code", "date", "aopen", "ahigh", "alow", "aclose", "univ", "event", "raw_close"])
 df = df.sort_values(["code", "date"], ignore_index=True)
 out = {}
 rows = df.index[df.univ & (df.date < pd.Timestamp("2025-12-01"))]
@@ -35,7 +35,7 @@ for _, e in ev.iterrows():
         continue
     dm = pd.DataFrame(js); dm["date"] = pd.to_datetime(dm["date"].str[:10])
     g = df[df.code == e.code].set_index("date")
-    m = dm.set_index("date").join(g[["aclose", "close"]], how="inner")
+    m = dm.set_index("date").join(g[["aclose", "raw_close"]], how="inner")
     if len(m) < 30: continue
     ra = (m.aclose / m.aclose.iloc[-1]).values; rd = (m.tradePrice / m.tradePrice.iloc[-1]).values
     tot += 1; good = bool(np.allclose(ra, rd, rtol=0.01)); ok += good

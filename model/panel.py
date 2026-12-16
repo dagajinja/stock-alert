@@ -32,7 +32,7 @@ def adjust(df):
     for c in ("open", "high", "low", "close"):
         df["a" + c] = df[c] * mult
     df["raw_close"] = df["close"]
-    return df
+    return df.drop(columns=["open", "high", "low"])
 
 
 def rsi(s, n=14):
@@ -76,13 +76,23 @@ def features(df):
     df["bb_up"] = df["ma20"] + 2 * gc.transform(lambda s: s.rolling(20, min_periods=20).std())
     df["lcap"] = np.log(df["cap"].clip(lower=1))
     df["below120_days"] = g["d_ma120"].transform(lambda s: (s < 0).astype(float).rolling(60, min_periods=60).sum())
+    return shrink(df.drop(columns=["fluc", "shares", "val5"], errors="ignore"))
+
+
+KEEP64 = ("aopen", "ahigh", "alow", "aclose")
+
+
+def shrink(df):
+    for c in df.columns:
+        if df[c].dtype == np.float64 and c not in KEEP64:
+            df[c] = df[c].astype(np.float32)
     return df
 
 
 def index_features(df):
     # 시장 지수는 학습·실전 모두 같은 방식으로: 전 종목 시총가중(전날 시총) 수익률로 만든다(PREREG_CHANGES 1번)
     if True:
-        t = df[~df.halt].copy(); t["w"] = t.groupby("code")["cap"].shift(1)
+        t = df.loc[~df.halt, ["code", "date", "market", "cap", "r1"]].copy(); t["w"] = t.groupby("code")["cap"].shift(1)
         t = t.dropna(subset=["w", "r1"])
         idx = (t.assign(x=t.r1 * t.w).groupby(["market", "date"])[["x", "w"]].sum().reset_index())
         idx["ret"] = idx.x / idx.w
@@ -95,15 +105,19 @@ def index_features(df):
     idx["m_d20"] = idx["close"] / gi.transform(lambda s: s.rolling(20).mean()) - 1
     idx["m_d60"] = idx["close"] / gi.transform(lambda s: s.rolling(60).mean()) - 1
     idx["m_vol20"] = gi.transform(lambda s: np.log(s).diff().rolling(20).std())
-    m = idx.rename(columns={"index": "market"})[["date", "market", "m_r1", "m_r5", "m_r20", "m_r60", "m_d20", "m_d60", "m_vol20"]]
-    df = df.merge(m, on=["date", "market"], how="left")
+    m = idx.rename(columns={"index": "market"}).set_index(["date", "market"])
+    key = pd.MultiIndex.from_arrays([df["date"], df["market"]])
+    for col in ("m_r1", "m_r5", "m_r20", "m_r60", "m_d20", "m_d60", "m_vol20"):
+        df[col] = m[col].reindex(key).values.astype(np.float32)
     df["breadth"] = (df["d_ma20"] > 0).groupby([df["date"], df["market"]]).transform("mean")
     df["rs20"] = df["r20"] - df["m_r20"]; df["rs60"] = df["r60"] - df["m_r60"]
     df["rs60_rank"] = df.groupby("date")["rs60"].rank(pct=True)
     df["cap_rank"] = df.groupby("date")["cap"].rank(pct=True)
     # 코스피 국면(전 종목 공통)
-    k = idx[idx["index"] == "KOSPI"][["date", "m_r60", "m_vol20"]].rename(columns={"m_r60": "kospi_r60", "m_vol20": "kospi_vol20"})
-    return df.merge(k, on="date", how="left")
+    k = idx[idx["index"] == "KOSPI"].set_index("date")
+    df["kospi_r60"] = k["m_r60"].reindex(df["date"]).values.astype(np.float32)
+    df["kospi_vol20"] = k["m_vol20"].reindex(df["date"]).values.astype(np.float32)
+    return df
 
 
 def fundamentals(df):
@@ -152,15 +166,19 @@ def fundamentals(df):
     w = w[["code", "rdate"] + cols].sort_values("rdate")
     for col in ("rev_yoy", "op_yoy", "ni_yoy", "op_qoq", "rev_acc"):
         w[col] = w[col].clip(-5, 20)
-    df = df.sort_values("date")
-    df = pd.merge_asof(df, w.rename(columns={"rdate": "fdate"}), left_on="date", right_on="fdate", by="code",
-                       direction="backward")  # 접수일 ≤ t 만 붙는다
-    assert (df["fdate"].isna() | (df["fdate"] <= df["date"])).all(), "실적 누수"
+    keys = df[["code", "date"]].reset_index().sort_values("date")
+    w["turn_pos"] = w["turn_pos"].astype(float)
+    a = pd.merge_asof(keys, w.rename(columns={"rdate": "fdate"}), left_on="date", right_on="fdate", by="code",
+                      direction="backward").set_index("index").reindex(df.index)   # 접수일 ≤ t 만 붙는다
+    assert (a["fdate"].isna() | (a["fdate"] <= a["date"])).all(), "실적 누수"
+    for col in cols + ["fdate"]:
+        df[col] = a[col].values if col == "fdate" else a[col].values.astype(np.float32)
+    del a, keys
     df["days_since_rep"] = (df["date"] - df["fdate"]).dt.days
     df["pe"] = df["cap"] / df["ni_ttm"].where(df["ni_ttm"] > 0)
     df["pe"] = 1 / df["pe"]   # 이익수익률(음수·0 처리 쉬움)
     df["op_ttm_cap"] = df["op_ttm"] / df["cap"]
-    return df.sort_values(["code", "date"], ignore_index=True)
+    return df
 
 
 def universe(df):
@@ -176,9 +194,7 @@ def build():
     df = index_features(df); df = fundamentals(df)
     df["univ"] = universe(df)
     print("유니버스 행", int(df.univ.sum()))
-    for c in df.columns:
-        if df[c].dtype == np.float64 and c not in ("aopen", "ahigh", "alow", "aclose", "cap", "val", "ni_ttm", "op_ttm", "op"):
-            df[c] = df[c].astype(np.float32)
+    df = shrink(df)
     df.to_parquet("work/panel.parquet", index=False)
     return df
 
