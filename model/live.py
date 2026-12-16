@@ -60,7 +60,7 @@ def update_cache(today):
 
 def update_dart(today):
     p = f"{CACHE}/dart_fin.parquet"
-    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 3 * 86400: return
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 20 * 3600: return
     import collect_dart
     os.system("git fetch -q --depth 1 origin model-data && git show FETCH_HEAD:data/dart_fin.parquet > /tmp/df.parquet && git show FETCH_HEAD:data/dart_corp.parquet > %s/dart_corp.parquet" % CACHE)
     old = pd.read_parquet("/tmp/df.parquet")
@@ -150,8 +150,8 @@ def main():
     last = update_cache(today)
     if pd.Timestamp(last) < pd.Timestamp(today) - pd.Timedelta(days=4):
         print("KRX 어제 자료 아직 없음", last); return
-    try: update_dart(today)
-    except Exception as e: print("DART 갱신 실패(이전 자료 사용)", e)
+    if not os.path.exists(f"{CACHE}/dart_fin.parquet"):      # 첫날만: 과거 실적은 model-data에서 바로
+        os.system("git fetch -q --depth 1 origin model-data && git show FETCH_HEAD:data/dart_fin.parquet > %s/dart_fin.parquet && git show FETCH_HEAD:data/dart_corp.parquet > %s/dart_corp.parquet" % (CACHE, CACHE))
     df = panel.build()
     if st["started"] is None: st["started"] = str(today)
     settle(st, df)
@@ -190,4 +190,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["dart"]:      # 장 마감 뒤(16~17시) 하루 한 번: 올해·작년 실적 새로 받기
+        update_dart(dt.datetime.now(KST).date())
+    else:
+        main()

@@ -67,6 +67,19 @@ def morning_model(t):
             time.sleep(5)
 
 
+DART_DONE = {}
+
+
+def evening_dart(t):
+    """평일 16:00~17:00 하루 한 번: 예측모델 실적 캐시 갱신(아침 신호 계산을 늦추지 않도록 미리)"""
+    hm = t.hour * 100 + t.minute
+    if t.weekday() >= 5 or not (1600 <= hm <= 1700) or DART_DONE.get(str(t.date())): return
+    DART_DONE[str(t.date())] = True
+    if not os.path.exists('model/models/final.txt'): return
+    r = subprocess.run(['python', 'model/live.py', 'dart'], capture_output=True, text=True, timeout=3000)
+    print('DART 갱신', r.stdout[-500:], r.stderr[-500:])
+
+
 def main():
     print('시작', now())
     try: sst = json.load(open('sector_state.json', encoding='utf-8'))
@@ -76,6 +89,8 @@ def main():
         t = now(); hm = t.hour * 100 + t.minute
         try: morning_model(t)
         except Exception as e: print('모의 운용 오류', e)
+        try: evening_dart(t)
+        except Exception as e: print('DART 갱신 오류', e)
         if in_session(t):
             git('pull', '--rebase', '-q')              # 매 회차 최신 검토가(price_levels.json) 반영
             was_in = True
