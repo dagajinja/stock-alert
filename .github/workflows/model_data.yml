@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 12
       matrix:
         year: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
     steps:
@@ -27,11 +27,18 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install requests pandas pyarrow
+      - name: 이미 받은 자료(이어 받기용)
+        run: |
+          mkdir -p model/prev
+          if git fetch -q --depth 1 origin model-data; then
+            git show FETCH_HEAD:data/krx_${{ matrix.year }}.parquet > model/prev/krx_${{ matrix.year }}.parquet 2>/dev/null || rm -f model/prev/krx_${{ matrix.year }}.parquet
+            git show FETCH_HEAD:data/empty_${{ matrix.year }}.txt > model/prev/empty_${{ matrix.year }}.txt 2>/dev/null || rm -f model/prev/empty_${{ matrix.year }}.txt
+          fi
       - working-directory: model
         env: {KRX_API_KEY: '${{ secrets.KRX_API_KEY }}'}
         run: python collect_krx.py ${{ matrix.year }}
       - uses: actions/upload-artifact@v4
-        with: {name: 'krx-${{ matrix.year }}', path: model/out/*.parquet, retention-days: 7}
+        with: {name: 'krx-${{ matrix.year }}', path: 'model/out/*', retention-days: 7}
 
   dart:
     needs: krx
@@ -70,5 +77,5 @@ jobs:
           else
             git checkout --orphan model-data && git rm -rf -q .
           fi
-          mkdir -p data && cp incoming/*.parquet data/
+          mkdir -p data && cp incoming/*.parquet incoming/*.txt data/ 2>/dev/null; ls data
           git add data && git commit -m "모델 데이터 수집 $(date +%F)" && git push origin model-data
