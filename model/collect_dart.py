@@ -5,8 +5,9 @@
 import os, io, sys, time, zipfile, xml.etree.ElementTree as ET
 import requests, pandas as pd
 
-KEY = os.environ["DART_API_KEY"].strip()
+KEY = os.environ.get("DART_API_KEY", "").strip()
 B = "https://opendart.fss.or.kr/api"
+YEARS = list(range(2015, 2027))
 
 def corp_codes():
     z = zipfile.ZipFile(io.BytesIO(requests.get(f"{B}/corpCode.xml", params={"crtfc_key": KEY}, timeout=120).content))
@@ -24,7 +25,7 @@ def main():
     pick = cc[(cc.stock_code != "") | (cc.corp_name.isin(names))]
     codes = list(pick.corp_code.unique()); print("대상 회사", len(codes), flush=True)
     rows, calls = [], 0
-    for y in range(2015, 2027):
+    for y in YEARS:
         for rc in ("11013", "11012", "11014", "11011"):
             for i in range(0, len(codes), 100):
                 p = {"crtfc_key": KEY, "corp_code": ",".join(codes[i:i+100]), "bsns_year": y, "reprt_code": rc}

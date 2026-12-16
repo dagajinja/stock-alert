@@ -42,11 +42,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: 예측모델 패키지
+        run: pip install -q pandas pyarrow numpy numba lightgbm scikit-learn requests
+      - name: 예측모델 캐시 복원(최근 KRX 자료)
+        uses: actions/cache@v4
+        with:
+          path: model/live_cache
+          key: model-live-${{ github.run_id }}
+          restore-keys: model-live-
       - name: 감시
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GH_TOKEN: ${{ github.token }}
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

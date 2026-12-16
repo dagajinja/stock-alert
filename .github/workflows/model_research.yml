@@ -1,0 +1,108 @@
+name: 예측모델 연구 (워크포워드 · 선택 · 봉인 평가)
+
+# 1) model/trigger_research.txt 커밋 → 패널 생성 → 18조합 워크포워드(병렬) → 선택·장면 성적표·기준선·누수 검사 → model/results 커밋
+# 2) model/trigger_holdout.txt 커밋 → 봉인 12개월 1회 평가 + 최종 모델 학습 → model/results, model/models 커밋
+on:
+  workflow_dispatch:
+    inputs:
+      stage: {description: 'research 또는 holdout', required: true, default: 'research'}
+  push:
+    branches: [main]
+    paths: ['model/trigger_research.txt', 'model/trigger_holdout.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    outputs: {stage: '${{ steps.s.outputs.stage }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - id: s
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "stage=${{ github.event.inputs.stage }}" >> $GITHUB_OUTPUT;
+          elif git diff --name-only HEAD~1 HEAD | grep -q trigger_holdout; then echo "stage=holdout" >> $GITHUB_OUTPUT;
+          else echo "stage=research" >> $GITHUB_OUTPUT; fi
+
+  panel:
+    needs: stage
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pandas pyarrow numpy numba lightgbm scikit-learn
+      - name: model-data 받기
+        run: git fetch --depth 1 origin model-data && git --work-tree=model checkout FETCH_HEAD -- data && ls -la model/data
+      - working-directory: model
+        run: python panel.py
+      - uses: actions/upload-artifact@v4
+        with: {name: panel, path: model/work/panel.parquet, retention-days: 5}
+
+  dev:
+    needs: [stage, panel]
+    if: needs.stage.outputs.stage == 'research'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: {k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pandas pyarrow numpy numba lightgbm scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {name: panel, path: model/work}
+      - working-directory: model
+        env: {THREADS: '4'}
+        run: python research.py dev ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'oos-${{ matrix.k }}', path: 'model/work/oos_*.parquet', retention-days: 5}
+
+  select:
+    needs: [stage, dev]
+    if: needs.stage.outputs.stage == 'research'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pandas pyarrow numpy numba lightgbm scikit-learn requests
+      - uses: actions/download-artifact@v4
+        with: {path: model/work, merge-multiple: true}
+      - working-directory: model
+        env: {THREADS: '4'}
+        run: python research.py select && python verify.py
+      - name: 결과 커밋
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add model/results && git commit -m "예측모델 개발 구간 결과(선택·장면 성적표·기준선·누수 검사)" && git pull --rebase && git push || echo 변경 없음
+
+  holdout:
+    needs: [stage, panel]
+    if: needs.stage.outputs.stage == 'holdout'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pandas pyarrow numpy numba lightgbm scikit-learn
+      - uses: actions/download-artifact@v4
+        with: {name: panel, path: model/work}
+      - working-directory: model
+        env: {THREADS: '4'}
+        run: python research.py holdout && python research.py final
+      - name: 결과 커밋
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add model/results model/models && git commit -m "예측모델 봉인 12개월 평가 + 최종 모델" && git pull --rebase && git push || echo 변경 없음

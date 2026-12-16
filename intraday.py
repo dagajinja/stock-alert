@@ -49,6 +49,24 @@ def relay():
     return False
 
 
+def morning_model(t):
+    """평일 08:10~08:55 하루 한 번: 예측모델 12주 모의 운용(model/live.py). 실패해도 감시는 계속."""
+    hm = t.hour * 100 + t.minute
+    if t.weekday() >= 5 or not (810 <= hm <= 855): return
+    try:
+        st = json.load(open('model/paper/state.json', encoding='utf-8'))
+        if st.get('last_run') == str(t.date()): return
+    except Exception: pass
+    git('pull', '--rebase', '-q')
+    r = subprocess.run(['python', 'model/live.py'], capture_output=True, text=True, timeout=2400)
+    print(r.stdout[-3000:], r.stderr[-2000:])
+    if git('status', '--porcelain', 'model/paper').stdout.strip():
+        git('add', 'model/paper'); git('commit', '-qm', f'예측모델 모의 운용 {t:%m/%d}')
+        for _ in range(3):
+            if git('pull', '--rebase', '-q').returncode == 0 and git('push', '-q').returncode == 0: break
+            time.sleep(5)
+
+
 def main():
     print('시작', now())
     try: sst = json.load(open('sector_state.json', encoding='utf-8'))
@@ -56,6 +74,8 @@ def main():
     ctx, was_in = {}, False
     while time.time() - START < LIMIT:
         t = now(); hm = t.hour * 100 + t.minute
+        try: morning_model(t)
+        except Exception as e: print('모의 운용 오류', e)
         if in_session(t):
             git('pull', '--rebase', '-q')              # 매 회차 최신 검토가(price_levels.json) 반영
             was_in = True

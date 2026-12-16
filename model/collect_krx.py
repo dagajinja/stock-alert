@@ -8,7 +8,7 @@ import requests, pandas as pd
 API = "https://data-dbg.krx.co.kr/svc/apis"
 EPS = [("KOSPI", f"{API}/sto/stk_bydd_trd"), ("KOSDAQ", f"{API}/sto/ksq_bydd_trd")]
 IDX = [("KOSPI", f"{API}/idx/kospi_dd_trd"), ("KOSDAQ", f"{API}/idx/kosdaq_dd_trd")]
-KEY = os.environ["KRX_API_KEY"].strip()
+KEY = os.environ.get("KRX_API_KEY", "").strip()
 S = requests.Session(); S.headers.update({"AUTH_KEY": KEY, "Accept": "application/json"})
 
 def num(v):
