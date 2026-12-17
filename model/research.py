@@ -32,8 +32,9 @@ def load():
     df = pd.read_parquet("work/panel.parquet", columns=cols)
     df = df.sort_values(["code", "date"], ignore_index=True)
     df["kosdaq"] = (df["market"] == "KOSDAQ").astype(int)
-    s = scenes(df); df = pd.concat([df, s], axis=1)
-    df["nscene"] = s.sum(axis=1)
+    s = scenes(df)
+    for c in s.columns: df[c] = s[c].values
+    df["nscene"] = s.sum(axis=1).values.astype(np.int8); del s
     df["cand"] = df["univ"] & (df["nscene"] > 0)
     cal = np.array(sorted(df["date"].unique()))
     df["di"] = np.searchsorted(cal, df["date"].values)
@@ -68,8 +69,11 @@ def walk(df, cal, k, feat_cols, shuffle=False, lag=False):
     c["ret"], c["y"], c["days"] = label_rows(df, c.index.values, k)
     c = c[c["y"] >= 0]
     X = c[feat_cols].astype(np.float32)
-    if lag:   # 누수 검사: 피처를 하루 늦춘 값으로(같은 종목 전날 값)
-        X = df.groupby("code")[feat_cols].shift(1).loc[c.index].astype(np.float32)
+    if lag:   # 참고용: 피처를 하루 늦춘 값으로(같은 종목 전날 값) — 후보 행만 계산해 메모리 절약
+        prev = c.index.values - 1
+        same = (prev >= 0) & (df["code"].values[np.maximum(prev, 0)] == c["code"].values)
+        X = df.loc[np.maximum(prev, 0), feat_cols].astype(np.float32).set_axis(c.index)
+        X.loc[~same] = np.nan
     out = []
     for Y in DEV_YEARS:
         ys = np.searchsorted(cal, pd.Timestamp(f"{Y}-01-01"))
@@ -223,7 +227,6 @@ def pit_test(df, cal, n_dates=5, n_codes=300):
 
 
 def cmd_select():
-    df, cal = load()
     grid = []
     for k, (u, d, h) in enumerate(COMBOS):
         if not os.path.exists(f"work/oos_{k}.parquet"):
@@ -242,6 +245,9 @@ def cmd_select():
     k, n, f = int(best["k"]), int(best["n_week"]), best["filter"]; h = COMBOS[k][2]
     o = pd.read_parquet(f"work/oos_{k}.parquet")
     sel = select_signals(o, n, f, h); sel.to_csv("results/dev_trades.csv", encoding="utf-8-sig")
+    json.dump({"k": k, "n_week": n, "filter": f, "dev": stats(sel)}, open("results/selection_pending.json", "w"), default=float)
+    print("선택:", COMBOS[k], n, f, flush=True)
+    df, cal = load()
     sc = scorecard(df, cal)
     base = baselines(df, cal, sel, k)
     # 누수 검사
