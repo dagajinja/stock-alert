@@ -122,21 +122,32 @@ def check_stop(st, dev):
 
 
 def signals(df, meta, last_date):
-    sel = meta["selected"]; k = sel["k"]; n = sel["n_week"]; f = sel["filter"]
+    """연구(research.select_signals)와 같은 규칙: 직전 60거래일 후보 확률 분포에서 주당 n개 분위수 → 그날 후보 중 그 이상,
+    시장 필터, 확률 상위 ceil(n/2)개. (PREREG_CHANGES 6)"""
+    from labels import SCENES
+    sel = meta["selected"]; n = sel["n_week"]; f = sel["filter"]
     df["kosdaq"] = (df["market"] == "KOSDAQ").astype(int)
-    s = scenes(df); df = pd.concat([df, s], axis=1); df["nscene"] = s.sum(axis=1)
-    today = df[(df["date"] == last_date) & df["univ"] & (df["nscene"] > 0)].copy()
+    s = scenes(df)
+    for c in s.columns: df[c] = s[c].values
+    df["nscene"] = s.sum(axis=1).values
+    days = np.sort(df["date"].unique())
+    li = int(np.searchsorted(days, np.datetime64(last_date)))
+    recent = set(days[max(0, li - 60):li + 1])
+    cand = df[df["univ"] & (df["nscene"] > 0) & df["date"].isin(recent)].copy()
+    if cand.empty: return cand, sel
+    m = lgb.Booster(model_file="models/final.txt")
+    cand["p"] = m.predict(cand[meta["features"]].astype(np.float32))
+    past = cand[cand["date"] < last_date]["p"].values
+    ndays = cand.loc[cand["date"] < last_date, "date"].nunique()
+    if ndays < 20 or len(past) == 0: return cand.iloc[0:0], sel
+    thr = float(np.quantile(past, 1 - min(1.0, n * (ndays / 5) / len(past))))
+    today = cand[cand["date"] == last_date]
     if f == "idx_ma20": today = today[today["m_d20"] > 0]
     if f == "idx_ma60": today = today[today["m_d60"] > 0]
     if f == "breadth50": today = today[today["breadth"] >= 0.5]
-    if today.empty: return today, sel
-    m = lgb.Booster(model_file="models/final.txt")
-    today["p"] = m.predict(today[meta["features"]].astype(np.float32))
-    frac = min(1.0, n * meta["val_weeks"] / max(meta["val_n"], 1))
-    thr = float(np.interp(1 - frac, np.linspace(0, 1, 1001), meta["p_val_q"]))
-    from labels import SCENES
-    today["why"] = today[[f"s{i}" for i in SCENES]].apply(lambda r: ", ".join(SCENES[int(c[1:])] for c, v in r.items() if v), axis=1)
-    return today[today["p"] >= thr].sort_values("p", ascending=False).head(math.ceil(n / 2)), sel
+    today = today[today["p"] >= thr].copy()
+    today["why"] = [", ".join(SCENES[int(c[1:])] for c in s.columns if r[c]) for _, r in today[list(s.columns)].iterrows()]
+    return today.sort_values("p", ascending=False).head(math.ceil(n / 2)), sel
 
 
 def main():
@@ -168,7 +179,9 @@ def main():
         msg.append(f"청산 {t['name']}({t['code']}) {t['exit']} {t['ret']*100:+.1f}% (진입 {t['entry_date']})")
     if st["status"] == "running":
         sig, sel = signals(df, meta, pd.Timestamp(last))
-        held = {t["code"] for t in st["trades"] if t["status"] == "open"}
+        hz = sel["H"]
+        held = {t["code"] for t in st["trades"] if t["status"] == "open"
+                or (pd.Timestamp(today) - pd.Timestamp(t["signal_date"])).days <= hz * 1.5}   # 최근 H거래일 안에 고른 종목 제외
         lines = []
         for _, r in sig.iterrows():
             if r.code in held: continue
