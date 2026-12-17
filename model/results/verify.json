@@ -2,9 +2,9 @@
  "barrier_checked": 5000,
  "barrier_mismatch": 0,
  "trades_recalc": {
-  "n": 1604,
-  "mean": 0.008404977574350126,
-  "hit": 0.3584788029925187
+  "n": 43,
+  "mean": -0.017639661145152398,
+  "hit": 0.23255813953488372
  },
  "trades_match": true,
  "adj_vs_daum": {
