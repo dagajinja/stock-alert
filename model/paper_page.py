@@ -87,7 +87,16 @@ def main():
     body = render()
     s = re.sub(r"<!--PAPER-->.*?<!--/PAPER-->", lambda m: "<!--PAPER-->" + body + "<!--/PAPER-->", s, flags=re.S)
     open(p, "w", encoding="utf-8").write(s)
-    print("갱신 완료")
+    # 예약 작업이 읽는 상태 한 줄(감시용)
+    now = dt.datetime.now(KST)
+    try: hb = json.load(open(os.path.join(HERE, "..", "jobs_state.json"), encoding="utf-8")).get("heartbeat", "")
+    except Exception: hb = ""
+    try: lr = json.load(open(os.path.join(HERE, "paper", "state.json"), encoding="utf-8")).get("last_run")
+    except Exception: lr = None
+    try: age = (now - dt.datetime.strptime(hb, "%Y-%m-%d %H:%M").replace(tzinfo=KST)).total_seconds() / 3600
+    except Exception: age = 99
+    print(json.dumps({"heartbeat": hb, "heartbeat_age_h": round(age, 1), "relay_ok": age < 3,
+                      "paper_ran_today": lr == str(now.date()), "weekday": now.weekday() < 5}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
