@@ -238,9 +238,12 @@ def cmd_select():
             for f in FILTERS:
                 s = select_signals(o, n, f, h, qi)
                 st = stats(s)
-                ok = st["n"] > 0 and all(v >= 30 for v in st["n_per_year"].values()) and st["years_pos"] >= 5
+                # PREREG §6: 개발 8개 연도 "모두" 30건 이상(거래 0건인 해도 탈락), 5개 연도 이상 플러스 (PREREG_CHANGES 5)
+                npy = st.get("n_per_year", {})
+                ok = st["n"] > 0 and all(npy.get(y, 0) >= 30 for y in DEV_YEARS) and st["years_pos"] >= 5
                 grid.append({"k": k, "up": u, "dn": d, "H": h, "n_week": n, "filter": f, "eligible": ok,
-                             "auc": float(roc_auc_score(o.y, o.p)), **{a: b for a, b in st.items() if not isinstance(b, dict)}})
+                             "auc": float(roc_auc_score(o.y, o.p)), **{a: b for a, b in st.items() if not isinstance(b, dict)},
+                             "n_per_year": json.dumps(st.get("n_per_year", {})), "per_year": json.dumps(st.get("per_year", {}))})
     G = pd.DataFrame(grid); G.to_csv("results/grid.csv", index=False, encoding="utf-8-sig")
     E = G[G.eligible].sort_values(["year_median", "n"], ascending=False)
     best = (E if len(E) else G.sort_values(["year_median", "n"], ascending=False)).iloc[0].to_dict()
