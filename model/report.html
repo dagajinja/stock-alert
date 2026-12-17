@@ -34,15 +34,33 @@ nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:8px 10px;bord
 <div class="kpi" id="kpi"></div>
 </main></header>
 <nav><div class="scroll">
-<a href="#p">모의 운용 현황</a><a href="#c">결론</a><a href="#b">기준선 비교</a><a href="#y">연도별</a><a href="#s">장면 20개</a><a href="#g">조합 비교</a><a href="#r">국면별</a><a href="#v">검증</a><a href="#o">운용 규칙</a><a href="#w">주의할 점</a><a href="#i">장중 감시 수정</a>
+<a href="#p">모의 운용 현황</a><a href="#f">신호 뒤 주가 흐름</a><a href="#c">결론</a><a href="#b">기준선 비교</a><a href="#y">연도별</a><a href="#s">장면 20개</a><a href="#g">조합 비교</a><a href="#r">국면별</a><a href="#v">검증</a><a href="#o">운용 규칙</a><a href="#w">주의할 점</a><a href="#i">장중 감시 수정</a>
 </div></nav>
 <main>
 <style>.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}.box{background:var(--pn);padding:16px 18px}.box h3{margin:0 0 6px;font-size:16px}.box p{margin:0}ul{padding-left:20px;margin:6px 0}</style>
 <section id="p"><h2>모의 운용 현황</h2>
 <p class="mut">평일 18:05~19:30 예비 신호(오늘 정규장 종가 기준) → 다음 날 08:10~08:55 KRX 자료로 확정 신호, 둘 다 텔레그램(Lucky)으로 발송. 이 칸은 평일 09:10에 갱신됩니다. 진입가·목표가·손절가는 그날 시가 기준.</p>
-<!--PAPER--><div class="kpi"><div class="r"><b>운용 중 · 첫 신호 대기</b><span>상태</span></div><div class=""><b>0건</b><span>열린 가상 거래</span></div><div class=""><b>0건</b><span>청산</span></div><div class=""><b>-</b><span>건당 평균</span></div><div class=""><b>+0.00%</b><span>누적(자산 기준)</span></div><div class=""><b>정상 2026-12-17 18:25</b><span>감시 릴레이</span></div></div>
+<!--PAPER--><div class="kpi"><div class="r"><b>운용 중 · 첫 신호 대기</b><span>상태</span></div><div class=""><b>0건</b><span>열린 가상 거래</span></div><div class=""><b>0건</b><span>청산</span></div><div class=""><b>-</b><span>건당 평균</span></div><div class=""><b>+0.00%</b><span>누적(자산 기준)</span></div><div class=""><b>정상 2026-12-17 22:53</b><span>감시 릴레이</span></div></div>
 <p class='mut'>열린 가상 거래가 없습니다. 신호는 급락 직후 몰려 나오고 몇 주씩 없을 수 있습니다.</p>
-<h3>자동 중단까지 남은 여유</h3><div class='bars'><div class='row'><span>누적 손익 (기준 −8%)</span><div class='trk'><div class='bar' style='left:50%;width:0.0%'></div></div><span class='v'>+0.0%</span></div><div class='row'><span>고점 대비 (기준 −15%)</span><div class='trk'><div class='bar' style='left:50.0%;width:-0.0%'></div></div><span class='v'>+0.0%</span></div></div><p class='mut'>세 번째 기준: 청산 20건 이상에서 기대값이 마이너스이고 적중률이 16% 미만이면 중단. 갱신 12/17 18:27.</p><!--/PAPER-->
+<h3>자동 중단까지 남은 여유</h3><div class='bars'><div class='row'><span>누적 손익 (기준 −8%)</span><div class='trk'><div class='bar' style='left:50%;width:0.0%'></div></div><span class='v'>+0.0%</span></div><div class='row'><span>고점 대비 (기준 −15%)</span><div class='trk'><div class='bar' style='left:50.0%;width:-0.0%'></div></div><span class='v'>+0.0%</span></div></div><p class='mut'>세 번째 기준: 청산 20건 이상에서 기대값이 마이너스이고 적중률이 16% 미만이면 중단. 갱신 12/17 23:22.</p>
+<script id="livepaths" type="application/json">[]</script>
+<!--/PAPER-->
+</section>
+<section id="f"><h2>신호 뒤 주가 흐름 — 급락 뒤 신호가 가장 좋았다</h2>
+<p class="mut">봉인 12개월 신호 119건. 진입 시가를 0%로 놓고 진입 10일 전부터 5거래일째까지의 종가 경로(중앙값). 아래에서 종목을 고르면 그 신호의 일봉과 목표·손절선, 실제 청산을 봅니다. 모의 운용 종목이 생기면 맨 앞 탭에 같은 차트로 붙습니다.</p>
+<style>
+#fx svg{width:100%;display:block}#fx .lg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:6px 0 14px}#fx .lg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 8px}.ctl button,.ctl select{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ctl select{max-width:100%}
+#ci{font-size:14px;margin:6px 0}#ci b{font-size:16px}.pos{color:var(--red)}.ng{color:var(--sl)}
+</style>
+<div id="fx"><svg id="avg" height="240" role="img" aria-label="신호 유형별 평균 주가 경로"></svg>
+<div class="lg"><span><i style="background:#e3120b"></i>급락 뒤(10일 −20%↓)</span><span><i style="background:#2e6f8e"></i>급등 뒤(10일 +40%↑)</span><span><i style="background:#8a96a0"></i>그 외</span></div>
+<div class="bars" id="gs"></div>
+<div class="ctl" role="group" aria-label="신호 고르기"><button id="t-live" aria-pressed="false">모의 운용 종목</button><button id="t-hold" aria-pressed="true">봉인 12개월 사례</button>
+<select id="pick" aria-label="종목 선택"></select><button id="prev" aria-label="이전 신호">‹</button><button id="next" aria-label="다음 신호">›</button></div>
+<div id="ci"></div><svg id="one" height="320" role="img" aria-label="선택한 신호의 일봉 차트"></svg>
+<p class="mut">가격은 진입일 실제 시가 기준 원화로 환산(권리락·분할은 수정주가). 회색 띠 = 보유 기간, 빨간 점선 = 목표 +20%, 파란 점선 = 손절 −10%.</p></div>
 </section>
 <section id="c"><h2>결론: 채택. 실전 투입 전 12주 모의 운용</h2>
 <div class="two">
@@ -130,6 +148,53 @@ const V=[['사전 등록','결과 수집 전 규칙 커밋, 변경 6건 모두 �
 ['기준선·국면','무작위·장면만·모멘텀·유니버스 대비 우위, 국면별 성적 산출','통과']];
 document.getElementById('vt').innerHTML='<thead><tr><th style="text-align:left">항목</th><th style="text-align:left">내용</th><th>결과</th></tr></thead><tbody>'+V.map(v=>`<tr><td style="text-align:left">${v[0]}</td><td style="text-align:left;white-space:normal">${esc(v[1])}</td><td class="p">${v[2]}</td></tr>`).join('')+'</tbody>';
 document.getElementById('up').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i), NS='http://www.w3.org/2000/svg';
+const pc=v=>(v>0?'+':'')+(v*100).toFixed(1)+'%', esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let H=null, LIVE=[], src='hold', list=[], idx=0;
+try{LIVE=JSON.parse($('livepaths')?.textContent||'[]')}catch(e){LIVE=[]}
+const grp=t=>{const b=t.b,i=b.findIndex(x=>x[0]===t.ed),p=b[Math.max(0,i-10)][4];return p<1/1.4?'up':p>1/0.8?'dn':'ot'};
+const COL={dn:'#e3120b',up:'#2e6f8e',ot:'#8a96a0'}, NM={dn:'급락 뒤',up:'급등 뒤',ot:'그 외'};
+function axisY(g,w,h,lo,hi,fmt,pad){const y=v=>pad.t+(hi-v)/(hi-lo)*(h-pad.t-pad.b);const step=(hi-lo)/4;
+ for(let k=0;k<=4;k++){const v=lo+step*k,yy=y(v);g.insertAdjacentHTML('beforeend',`<line x1="${pad.l}" x2="${w-pad.r}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${pad.l-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${fmt(v)}</text>`)}return y}
+function drawAvg(){const s=$('avg'),w=s.clientWidth||600,h=240,pad={l:46,r:12,t:12,b:26};s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML='';if(!H)return;
+ const G={dn:[],up:[],ot:[]};H.trades.forEach(t=>{const i=t.b.findIndex(x=>x[0]===t.ed),px=1;const path={};for(let k=-10;k<=4;k++){const x=t.b[i+k];if(x)path[k]=x[4]/px-1}G[grp(t)].push(path)});
+ const med=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
+ const M={};let lo=0,hi=0;for(const g in G){M[g]=[];for(let k=-10;k<=4;k++){const v=med(G[g].map(p=>p[k]));M[g].push([k,v]);if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}}
+ lo-=.03;hi+=.03;const y=axisY(s,w,h,lo,hi,v=>pc(v),pad),x=k=>pad.l+(k+10)/14*(w-pad.l-pad.r);
+ s.insertAdjacentHTML('beforeend',`<rect x="${x(0)}" y="${pad.t}" width="${x(4)-x(0)}" height="${h-pad.t-pad.b}" fill="currentColor" opacity=".06"/><line x1="${x(0)}" x2="${x(0)}" y1="${pad.t}" y2="${h-pad.b}" stroke="currentColor" opacity=".5" stroke-dasharray="3 3"/><text x="${x(0)+4}" y="${pad.t+12}" font-size="11" fill="currentColor">진입(시가)</text>`);
+ [-10,-5,0,4].forEach(k=>s.insertAdjacentHTML('beforeend',`<text x="${x(k)}" y="${h-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${k<0?k+'일':k==0?'진입일':'+'+k+'일'}</text>`));
+ for(const g in M){const pts=M[g].filter(p=>p[1]!=null).map(p=>`${x(p[0])},${y(p[1])}`).join(' ');s.insertAdjacentHTML('beforeend',`<polyline points="${pts}" fill="none" stroke="${COL[g]}" stroke-width="2.5"/>`)}
+ const st={};H.trades.forEach(t=>{const g=grp(t);(st[g]=st[g]||[]).push(t.ret)});
+ $('gs').innerHTML=['dn','up','ot'].map(g=>{const a=st[g]||[],m=a.reduce((p,c)=>p+c,0)/(a.length||1),w2=Math.min(50,Math.abs(m)/0.08*50);
+  return `<div class="row ${m<0?'neg':''} ${g=='dn'?'hl':''}"><span>${NM[g]} ${a.length}건 · 손절 ${Math.round(a.filter(v=>v<-0.09).length/(a.length||1)*100)}%</span><div class="trk"><div class="bar" style="left:${m>=0?50:50-w2}%;width:${w2}%"></div></div><span class="v">${pc(m)}</span></div>`}).join('')}
+function fill(){list=(src==='live'?LIVE:(H?H.trades.slice().sort((a,b)=>b.sd.localeCompare(a.sd)):[]));
+ $('t-live').setAttribute('aria-pressed',src==='live');$('t-hold').setAttribute('aria-pressed',src==='hold');
+ $('pick').innerHTML=list.length?list.map((t,i)=>`<option value="${i}">${esc(t.sd.slice(0,2)+'.'+t.sd.slice(2,4)+'.'+t.sd.slice(4))} ${esc(t.n)} ${t.ret==null?'진행 중':pc(t.ret)}</option>`).join(''):'<option>아직 모의 운용 신호가 없습니다</option>';
+ idx=0;drawOne()}
+function drawOne(){const s=$('one'),w=s.clientWidth||600,h=320,pad={l:62,r:12,t:14,b:26};s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML='';const t=list[idx];
+ if(!t){$('ci').textContent='';return}$('pick').value=idx;
+ const b=t.b,ent=t.px,up=t.up??0.2,dn=t.dn??0.1;let lo=Math.min(...b.map(x=>x[3]),1-dn),hi=Math.max(...b.map(x=>x[2]),1+up);lo-=.02;hi+=.02;
+ const y=axisY(s,w,h,lo,hi,v=>Math.round(v*ent).toLocaleString(),pad),n=b.length,cw=(w-pad.l-pad.r)/n,x=i=>pad.l+i*cw+cw/2;
+ const ie=b.findIndex(z=>z[0]===t.ed),ix=t.xd?b.findIndex(z=>z[0]===t.xd):n-1,is=b.findIndex(z=>z[0]===t.sd);
+ if(ie>=0)s.insertAdjacentHTML('beforeend',`<rect x="${x(ie)-cw/2}" y="${pad.t}" width="${(Math.max(ix,ie)-ie+1)*cw}" height="${h-pad.t-pad.b}" fill="currentColor" opacity=".07"/>`);
+ [[1+up,'#e3120b','목표'],[1-dn,'#2e6f8e','손절'],[1,'currentColor','진입']].forEach(([v,c,l])=>s.insertAdjacentHTML('beforeend',`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="5 4" opacity=".8"/><text x="${w-pad.r-2}" y="${y(v)-4}" text-anchor="end" font-size="11" fill="${c}">${l} ${Math.round(v*ent).toLocaleString()}</text>`));
+ b.forEach((z,i)=>{const [d,o,hh,ll,c]=z,upc=c>=o,col=upc?'#e3120b':'#2e6f8e';s.insertAdjacentHTML('beforeend',`<line x1="${x(i)}" x2="${x(i)}" y1="${y(hh)}" y2="${y(ll)}" stroke="${col}"/><rect x="${x(i)-Math.max(1,cw*.32)}" y="${y(Math.max(o,c))}" width="${Math.max(2,cw*.64)}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="${col}"/>`)});
+ [[0,b[0][0]],[Math.floor(n/2),b[Math.floor(n/2)][0]],[n-1,b[n-1][0]]].forEach(([i,d])=>s.insertAdjacentHTML('beforeend',`<text x="${x(i)}" y="${h-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${d.slice(2,4)}/${d.slice(4)}</text>`));
+ if(is>=0)s.insertAdjacentHTML('beforeend',`<text x="${x(is)}" y="${pad.t+10}" text-anchor="middle" font-size="11" fill="currentColor">신호</text>`);
+ const res=t.ret==null?'<span>진행 중</span>':`<b class="${t.ret>0?'pos':'ng'}">${pc(t.ret)}</b> (비용 후)`;
+ $('ci').innerHTML=`<b>${esc(t.n)}</b> ${esc(t.c)} · 신호 ${esc(t.sd)} · 진입 ${esc(t.ed)} 시가 ${ent.toLocaleString()}원 · 결과 ${res}${t.p!=null?` · 모델 확률 ${Math.round(t.p*100)}%`:''}${H&&src==='hold'?` · ${NM[grp(t)]}`:''}`}
+$('t-live').addEventListener('click',()=>{src='live';fill()});$('t-hold').addEventListener('click',()=>{src='hold';fill()});
+$('pick').addEventListener('change',e=>{idx=+e.target.value;drawOne()});
+$('prev').addEventListener('click',()=>{if(list.length){idx=(idx-1+list.length)%list.length;drawOne()}});
+$('next').addEventListener('click',()=>{if(list.length){idx=(idx+1)%list.length;drawOne()}});
+const ro=new ResizeObserver(()=>{drawAvg();drawOne()});ro.observe($('fx'));
+if(LIVE.length)src='live';
+$('ci').textContent='불러오는 중…';
+fetch('paths.json').then(r=>r.json()).then(j=>{H=j;fill();drawAvg()}).catch(()=>{$('ci').textContent='차트 자료를 불러오지 못했습니다.';fill()});
 }
 </script>
 </body></html>

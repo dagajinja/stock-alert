@@ -19,6 +19,30 @@ def wdays(a, b):
 def won(x): return f"{x:,.0f}원"
 
 
+def live_paths(trades):
+    """모의 운용 종목 차트 자료: 다음금융 일별 시세(정규장) 80일, 진입 시가 = 1.0으로 맞춤"""
+    import requests
+    H = {"Referer": "https://finance.daum.net/", "User-Agent": "Mozilla/5.0"}
+    out = []
+    for t in sorted(trades, key=lambda x: x["signal_date"], reverse=True)[:40]:
+        if t["status"] == "skipped": continue
+        try:
+            d = requests.get(f"https://finance.daum.net/api/quote/A{t['code']}/days?symbolCode=A{t['code']}&page=1&perPage=80&pagination=true",
+                             headers=H, timeout=15).json()["data"][::-1]
+        except Exception:
+            continue
+        ymd = lambda s: s.replace("-", "")[2:8]
+        ed, sd = ymd(t["entry_date"]), ymd(t["signal_date"])
+        ent = next((x["openingPrice"] for x in d if ymd(x["date"][:10]) == ed), None) or t.get("signal_close")
+        if not ent: continue
+        b = [[ymd(x["date"][:10]), round(x["openingPrice"] / ent, 4), round(x["highPrice"] / ent, 4), round(x["lowPrice"] / ent, 4),
+              round(x["tradePrice"] / ent, 4)] for x in d if x.get("openingPrice")]
+        b = b[-70:]
+        out.append({"c": t["code"], "n": t["name"], "sd": sd, "ed": ed, "xd": ymd(t["exit_date"]) if t.get("exit_date") else None,
+                    "ret": t.get("ret"), "p": t.get("p"), "px": round(ent), "up": t["up"], "dn": t["dn"], "b": b})
+    return out
+
+
 def render():
     now = dt.datetime.now(KST)
     try: st = json.load(open(os.path.join(HERE, "paper", "state.json"), encoding="utf-8"))
@@ -82,6 +106,9 @@ def render():
              f"<div class='row'><span>고점 대비 (기준 −15%)</span><div class='trk'><div class='bar' style='left:{50-min(50,-dd/0.30*100)}%;width:{min(50,-dd/0.30*100)}%'></div></div><span class='v'>{dd*100:+.1f}%</span></div>"
              "</div>" + f"<p class='mut'>세 번째 기준: 청산 20건 이상에서 기대값이 마이너스이고 적중률이 {max(0,(dev_hit-0.15)*100):.0f}% 미만이면 중단"
              + (f" (현재 {len(r)}건, 적중률 {hit*100:.0f}%)" if r else "") + f". 갱신 {now:%m/%d %H:%M}.</p>")
+    lp = json.dumps(live_paths(tr), ensure_ascii=False).replace("</", "<\\/")
+    h.append(f'<script id="livepaths" type="application/json">{lp}</script>')
+    h.append("<p class='mut'>종목별 차트는 아래 '신호 뒤 주가 흐름'의 '모의 운용 종목' 탭에서 봅니다.</p>" if tr else "")
     return "\n".join(h)
 
 
