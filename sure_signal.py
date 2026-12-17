@@ -51,7 +51,9 @@ def tg(text):
 
 # ── 신호 정의 (백테스트 2021.10~2026.10, 다음 거래일 시가 매수·+15% 지정가·20거래일, 손절 없음)
 NAMES = {'A1': '투매 반등(체결 70%)', 'A2': '급락+소형주(70%)', 'A3': '시장급락+소형주(70%)',
-         'A4': '개별 투매+소형주(62%)', 'A5': '투매 3종(62%)'}
+         'A4': '개별 투매+소형주(62%)', 'A5': '투매 3종(62%)',
+         # 가능 중 실전(10/23~12/16, 종목별 첫 신호) 체결 84%·1회 평균 +10%대였던 3개만 알림 (12/17 추가)
+         'B1': '시장급락+과매도(가능·실전 84%)', 'B2': '과매도 급락(가능·실전 84%)', 'B3': '급락(가능·실전 83%)'}
 
 def signals(d, I):
     c0 = d.c
@@ -67,6 +69,9 @@ def signals(d, I):
         'A3': mk & (r3 <= -0.15) & il,
         'A4': (r3 <= -0.15) & (rsi < 25) & il,
         'A5': (r3 <= -0.15) & (rsi < 25) & (r20 <= -0.25),
+        'B1': mk & (r3 <= -0.15) & (rsi < 35),
+        'B2': (r3 <= -0.15) & (r20 <= -0.25) & (rsi < 35),
+        'B3': (r3 <= -0.15) & (r20 <= -0.25),
     }
     hit = [k for k, v in s.items() if bool(v.iloc[-1])]
     return hit, float(rsi.iloc[-1]), float(r3.iloc[-1]) * 100, float(r20.iloc[-1]) * 100
@@ -114,30 +119,32 @@ def main():
         I = idx[mkt].reindex(d.index).ffill()
         hit, rsi, r3, r20 = signals(d, I)
         if not hit: return None
+        grade = '확실' if any(h.startswith('A') for h in hit) else '가능'
         return dict(code=code[1:], name=nm, mkt='코스피' if mkt == 'KOSPI' else '코스닥', cap=round(cap / 1e8),
-                    close=d.c.iloc[-1], hit=hit, rsi=rsi, r3=r3, r20=r20)
+                    close=d.c.iloc[-1], hit=hit, grade=grade, rsi=rsi, r3=r3, r20=r20)
 
     with cf.ThreadPoolExecutor(8) as ex:
         res = [r for r in ex.map(one, list(uni)) if r]
-    res.sort(key=lambda r: -r['cap'])
+    res.sort(key=lambda r: (r['grade'] != '확실', -r['cap']))
 
     flags = dart_flags([r['code'] for r in res]) if res else {}
     i1 = {m: (idx[m].iloc[-1] / idx[m].iloc[-2] - 1) * 100 for m in idx}
     md = f'{TODAY.month}/{TODAY.day}'
-    head = (f"[확실 신호 사전 후보 {md} {dt.datetime.now(KST):%H:%M}] 현재가를 종가로 가정" if MODE == 'pre'
-            else f"[확실 신호 확정 {md}] KRX 정규장 종가 기준") + f"\n코스피 {i1['KOSPI']:+.1f}% · 코스닥 {i1['KOSDAQ']:+.1f}%"
+    head = (f"[급락 반등 신호 사전 후보 {md} {dt.datetime.now(KST):%H:%M}] 현재가를 종가로 가정" if MODE == 'pre'
+            else f"[급락 반등 신호 확정 {md}] KRX 정규장 종가 기준") + f"\n코스피 {i1['KOSPI']:+.1f}% · 코스닥 {i1['KOSDAQ']:+.1f}%"
     if not res:
         if MODE == 'final': tg(head + '\n신규 신호 없음')
         mark(MODE); print('신호 없음'); return
-    lines = [head, f'{len(res)}종목' + (' — 15:19 가격으로 다시 확인 후 종가 동시호가(15:20~15:30) 매수' if MODE == 'pre'
+    ns = sum(r['grade'] == '확실' for r in res)
+    lines = [head, f'확실 {ns} · 가능 {len(res) - ns}종목' + (' — 15:19 가격으로 다시 확인 후 종가 동시호가(15:20~15:30) 매수' if MODE == 'pre'
                                          else ' — 애프터마켓 가격이 종가 ±2% 안이면 매수, 아니면 내일 09:00 시가'), '']
     for r in res[:20]:
         f = flags.get(r['code'])
         warn = f"\n   ⚠ 최근 30일 공시: {f}" if f else ''
-        lines.append(f"• {r['name']} ({r['mkt']}·{r['cap']:,}억) 종가 {r['close']:,.0f}원 → +15% 매도 {r['close'] * 1.15:,.0f}원\n"
+        lines.append(f"• [{r['grade']}] {r['name']} ({r['mkt']}·{r['cap']:,}억) 종가 {r['close']:,.0f}원 → +15% 매도 {r['close'] * 1.15:,.0f}원\n"
                      f"   3일 {r['r3']:.1f}% · 20일 {r['r20']:.1f}% · RSI {r['rsi']:.0f} · {', '.join(NAMES[h] for h in r['hit'])}{warn}")
     if len(res) > 20: lines.append(f'… 외 {len(res) - 20}종목')
-    lines += ['', '규칙: 매수가 기준 +15% 지정가, 20거래일 안 미체결 시 정리. 같은 날 뜬 종목은 한 번의 기회로 보고 하루 금액을 나눠서.',
+    lines += ['', '규칙: 매수가 기준 +15% 지정가, 20거래일 안 미체결 시 정리. 확실·가능 모두 같은 비중. 오늘 뜬 종목 전체가 1회 베팅 — 하루 허용 손실(계좌 1~1.5%)을 종목 수로 나눠서.',
               '⚠ 표시 종목은 유상증자·CB·감사의견 등 회사 고유 악재가 있어 제외 권장.']
     tg('\n'.join(lines))
     mark(MODE)
