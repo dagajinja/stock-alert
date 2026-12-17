@@ -77,19 +77,19 @@ jobs:
         with: {path: model/work, merge-multiple: true}
       - name: model-data 받기(시점 절단 검사용 원자료)
         run: git fetch --depth 1 origin model-data && git archive FETCH_HEAD data | tar -x -C model
-      - working-directory: model
+      - name: 선택·검증 + 결과 커밋(실패해도 로그는 커밋)
         env: {THREADS: '4'}
         run: |
-          mkdir -p results
-          set -o pipefail
-          python research.py select 2>&1 | tee results/select_log.txt
-          python verify.py 2>&1 | tee results/verify_log.txt
-      - name: 결과 커밋
-        if: always()
-        run: |
+          cd model && mkdir -p results
+          python research.py select > results/select_log.txt 2>&1; st=$?
+          [ $st -eq 0 ] && { python verify.py > results/verify_log.txt 2>&1 || st=$?; }
+          tail -40 results/select_log.txt
+          cd ..
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git reset -q && git add model/results && git commit -m "예측모델 개발 구간 결과(선택·장면 성적표·기준선·누수 검사)" -- model/results && git pull --rebase && git push || echo 변경 없음
+          git reset -q; git add model/results
+          git commit -m "예측모델 개발 구간 결과(선택·장면 성적표·기준선·누수 검사)" -- model/results && git pull --rebase && git push
+          exit $st
 
   holdout:
     needs: [stage, panel]
