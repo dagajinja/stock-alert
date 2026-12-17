@@ -1,9 +1,8 @@
 name: 보유 종목 분기 실적(DART)
 
 # 평일 15:35 KST. 결과(data/holdings_fin.json)는 16:00 Claude 예약 작업이 "보유 종목 한눈에" 페이지를 만들 때 읽습니다.
+# 2026-12-17: 예약(cron)이 수 시간씩 늦게 와서 끔. 평일 정시 실행은 장중 감시 릴레이(intraday.py)가 맡는다. 수동 실행 버튼은 그대로.
 on:
-  schedule:
-    - cron: '35 6 * * 1-5'
   workflow_dispatch:
 
 permissions:

@@ -69,6 +69,71 @@ def morning_model(t):
 
 DART_DONE = {}
 
+# ── 예약 지연으로 들쭉날쭉하던 다른 알림들도 이 릴레이에서 제시간에 돌린다(2026-12-17) ──
+#   GitHub 예약 실측(12/13~12/17): 뉴스·공시 30분 예약이 하루 1~3회만 실행, 급락 반등 14:50 예약이 01:20~15:57에 도착,
+#   시장 자금흐름은 날짜 오류까지 겹쳐 8/31 이후 발송 0건. 해당 워크플로의 cron은 끄고(수동 실행만 남김) 여기서 실행한다.
+JOBS_FILE = 'jobs_state.json'
+COMMIT_PATHS = ['price_state.json', 'sector_state.json', 'state.json', 'sure_state.json', 'data', 'model/paper', JOBS_FILE]
+
+
+def jstate():
+    try: return json.load(open(JOBS_FILE, encoding='utf-8'))
+    except Exception: return {}
+
+
+def jsave(s):
+    json.dump(s, open(JOBS_FILE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
+def run(cmd, timeout, env=None):
+    t0 = time.time()
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env={**os.environ, **(env or {})})
+        print(' '.join(cmd), f'{time.time()-t0:.0f}s', r.returncode, r.stdout[-400:], r.stderr[-400:])
+        return r.returncode
+    except Exception as e:
+        print(' '.join(cmd), '오류', e); return -1
+
+
+def commit_all(msg):
+    paths = [p for p in COMMIT_PATHS if os.path.exists(p)]
+    if git('status', '--porcelain', *paths).stdout.strip():
+        git('add', *paths); git('commit', '-qm', msg)
+        for _ in range(3):
+            if git('pull', '--rebase', '-q').returncode == 0 and git('push', '-q').returncode == 0: break
+            time.sleep(5)
+
+
+def other_jobs(t):
+    s = jstate(); today = str(t.date()); hm = t.hour * 100 + t.minute; wd = t.weekday() < 5
+    s['heartbeat'] = t.strftime('%Y-%m-%d %H:%M')
+    ran = []
+    # ① 뉴스·공시 알림: 평일 07~22시 10분마다, 그 밖 60분마다
+    gap = 600 if (wd and 700 <= hm <= 2200) else 3600
+    if time.time() - s.get('news_ts', 0) >= gap:
+        git('pull', '--rebase', '-q')
+        run(['python', 'stock_alert.py'], 420, env={'GITHUB_EVENT_NAME': 'schedule'})   # 'schedule'로 넘겨 수동 진단 메시지 방지
+        s['news_ts'] = time.time(); ran.append('news')
+    # ② 급락 반등 '확실' 신호: 14:50~15:20 사전 후보, 15:36~16:30 확정(스크립트가 중복 발송을 막음)
+    if wd and (1450 <= hm <= 1520 or 1536 <= hm <= 1630) and time.time() - s.get('sure_ts', 0) >= 240:
+        run(['python', 'sure_signal.py', 'auto'], 900); s['sure_ts'] = time.time(); ran.append('sure')
+    # ③ 시장 자금흐름 일일 리포트(+스크리너·순위표): 평일 08:05~11:30, 하루 한 번(직전 거래일 자료)
+    if wd and 805 <= hm <= 1130 and s.get('flow_day') != today and time.time() - s.get('flow_ts', 0) >= 600:
+        import market_flow
+        bas = market_flow.last_trading_day(t); s['flow_ts'] = time.time()
+        if not os.path.exists(f'data/close/{bas}.csv'):
+            run(['python', 'market_flow.py'], 900)
+        if os.path.exists(f'data/close/{bas}.csv'):
+            run(['python', 'screener.py'], 900); run(['python', 'ranking.py'], 1200)
+            s['flow_day'] = today; ran.append('flow')
+    # ④ 보유 종목 DART 분기 실적: 평일 15:35~17:00 하루 한 번
+    if wd and 1535 <= hm <= 1700 and s.get('hold_day') != today and time.time() - s.get('hold_ts', 0) >= 900:
+        s['hold_ts'] = time.time()
+        if run(['python', 'holdings/dart_fin.py'], 1500) == 0: s['hold_day'] = today
+        ran.append('holdings')
+    jsave(s)
+    if ran: commit_all(f"정시 작업 {t:%m/%d %H:%M}: {', '.join(ran)}")
+
 
 def evening_dart(t):
     """평일 16:00~17:00 하루 한 번: 예측모델 실적 캐시 갱신(아침 신호 계산을 늦추지 않도록 미리)"""
@@ -91,6 +156,8 @@ def main():
         except Exception as e: print('모의 운용 오류', e)
         try: evening_dart(t)
         except Exception as e: print('DART 갱신 오류', e)
+        try: other_jobs(t)
+        except Exception as e: print('정시 작업 오류', e)
         if in_session(t):
             git('pull', '--rebase', '-q')              # 매 회차 최신 검토가(price_levels.json) 반영
             was_in = True

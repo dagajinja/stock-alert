@@ -1,12 +1,7 @@
 name: market-flow
 
+# 2026-12-17: 예약(cron)이 수 시간씩 늦게 와서 끔. 평일 정시 실행은 장중 감시 릴레이(intraday.py)가 맡는다. 수동 실행 버튼은 그대로.
 on:
-  schedule:
-    # UTC 기준. 한국시간 아침 7시 / 9시 / 11시 - 하나라도 걸리라고 세 번 건다.
-    # GitHub 무료 예약 실행은 지연과 누락이 잦아서 한 번만 걸면 못 받는 날이 생긴다.
-    - cron: "0 22 * * 0-4"
-    - cron: "0 0 * * 1-5"
-    - cron: "0 2 * * 1-5"
   workflow_dispatch:
     inputs:
       bas_dd:

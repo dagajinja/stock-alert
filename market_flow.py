@@ -418,6 +418,15 @@ def build_weekly(w):
 # ─────────────────────────────────────────────
 # main
 # ─────────────────────────────────────────────
+def last_trading_day(now):
+    """KRX 일별 자료는 다음 날 아침에 올라온다 → 18시 전이면 직전 평일, 18시 뒤면 오늘(평일일 때).
+    (2026-12-17 수정: 예전엔 항상 '오늘'을 써서 9월부터 매번 '데이터 없음'으로 끝났다)"""
+    d = now if now.hour >= 18 else now - timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= timedelta(days=1)
+    return d.strftime("%Y%m%d")
+
+
 def main():
     api_key = os.environ.get("KRX_API_KEY", "")
     if not api_key:
@@ -425,7 +434,7 @@ def main():
         sys.exit(1)
 
     now = datetime.now(KST)
-    bas_dd = os.environ.get("BAS_DD") or now.strftime("%Y%m%d")
+    bas_dd = os.environ.get("BAS_DD") or last_trading_day(now)
     log(f"기준일 {bas_dd}")
 
     rows = collect(bas_dd, api_key)

@@ -164,7 +164,7 @@ def main():
         return
 
     now = datetime.now(KST)
-    bas_dd = os.environ.get("BAS_DD") or (now - timedelta(days=1)).strftime("%Y%m%d")
+    bas_dd = os.environ.get("BAS_DD") or __import__("market_flow").last_trading_day(now)
     M.log(f"순위표 기준일 {bas_dd}")
 
     rows = M.collect(bas_dd, api_key)

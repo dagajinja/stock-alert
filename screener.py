@@ -153,7 +153,7 @@ def main():
         return
 
     now = datetime.now(KST)
-    bas_dd = os.environ.get("BAS_DD") or (now - timedelta(days=1)).strftime("%Y%m%d")
+    bas_dd = os.environ.get("BAS_DD") or M.last_trading_day(now)
     M.log(f"스크리너 기준일 {bas_dd}")
 
     today = M.collect(bas_dd, api_key)
