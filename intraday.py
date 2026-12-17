@@ -73,7 +73,7 @@ DART_DONE = {}
 #   GitHub 예약 실측(12/13~12/17): 뉴스·공시 30분 예약이 하루 1~3회만 실행, 급락 반등 14:50 예약이 01:20~15:57에 도착,
 #   시장 자금흐름은 날짜 오류까지 겹쳐 8/31 이후 발송 0건. 해당 워크플로의 cron은 끄고(수동 실행만 남김) 여기서 실행한다.
 JOBS_FILE = 'jobs_state.json'
-COMMIT_PATHS = ['price_state.json', 'sector_state.json', 'state.json', 'sure_state.json', 'data', 'model/paper', JOBS_FILE]
+COMMIT_PATHS = ['exit_state.json', 'price_state.json', 'sector_state.json', 'state.json', 'sure_state.json', 'data', 'model/paper', JOBS_FILE]
 
 
 def jstate():
@@ -131,6 +131,14 @@ def other_jobs(t):
         s['hold_ts'] = time.time()
         if run(['python', 'holdings/dart_fin.py'], 1500) == 0: s['hold_day'] = today
         ran.append('holdings')
+    # ⑥ 보유 종목 매도 감시(손실은 짧게, 이익은 길게): 평일 08:35부터 손절선 재계산, 장중 5분마다 점검
+    if wd and 835 <= hm <= 1540:
+        import exit_watch
+        es = exit_watch.load(exit_watch.STATE, {})
+        ch = exit_watch.morning(t, es)
+        if 900 <= hm <= 1530: ch = exit_watch.check(t, es) or ch
+        if ch:
+            json.dump(es, open(exit_watch.STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); ran.append('exit')
     # ⑤ 예측모델 예비 신호: 평일 18:05~19:30 하루 한 번(오늘 정규장 종가 기준, 다음 날 아침 KRX로 확정)
     if wd and 1805 <= hm <= 1930 and s.get('pv_day') != today and os.path.exists('model/models/final.txt'):
         s['pv_day'] = today
