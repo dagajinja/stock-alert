@@ -43,6 +43,38 @@ def live_paths(trades):
     return out
 
 
+def acct19():
+    """가상 2억 계좌(연 19% 방식) 칸"""
+    try: a = json.load(open(os.path.join(HERE, "paper", "acct19.json"), encoding="utf-8"))
+    except Exception:
+        return "<h3>가상 2억 계좌 (연 19% 방식)</h3><p class='mut'>첫 실행 전입니다(평일 아침 08:10~08:55 시작). 규칙: 급락반등+실적 종목 하루 1개·계좌 10%·20거래일 보유, 남는 돈은 코스피 60일선 위면 KODEX 200.</p>"
+    hist = a.get("hist") or []
+    eq = hist[-1][1] if hist else 200_000_000
+    peak = max([h[1] for h in hist] + [200_000_000])
+    kpi = [("평가액", f"{eq/1e8:.3f}억"), ("수익률", f"{(eq/2e8-1)*100:+.1f}%"), ("고점 대비", f"{(eq/peak-1)*100:+.1f}%"),
+           ("보유 종목", f"{len(a.get('pos', []))}/10"), ("KODEX 200", f"{(hist[-1][3] if hist else 0)/1e4:,.0f}만"),
+           ("청산", f"{len(a.get('closed', []))}건" + (f" · 평균 {sum(c['ret'] for c in a['closed'])/len(a['closed'])*100:+.1f}%" if a.get('closed') else ""))]
+    h = ["<h3>가상 2억 계좌 (연 19% 방식)</h3>", '<div class="kpi">' + "".join(f'<div class="{"r" if i == 1 else ""}"><b>{E(v)}</b><span>{E(k)}</span></div>' for i, (k, v) in enumerate(kpi)) + "</div>"]
+    if len(hist) >= 2:
+        w, hh = 600, 90; vals = [x[1] for x in hist]; lo, hi = min(vals), max(vals); rng = (hi - lo) or 1
+        pts = " ".join(f"{i/(len(vals)-1)*w:.1f},{hh-(v-lo)/rng*(hh-10)-5:.1f}" for i, v in enumerate(vals))
+        h.append(f'<svg viewBox="0 0 {w} {hh}" style="width:100%;height:90px" role="img" aria-label="계좌 평가액 추이"><polyline points="{pts}" fill="none" stroke="#e3120b" stroke-width="2"/></svg>'
+                 f"<p class='mut'>{E(hist[0][0])} ~ {E(hist[-1][0])} 평가액 추이(최저 {lo/1e8:.3f}억 · 최고 {hi/1e8:.3f}억)</p>")
+    if a.get("pending"):
+        p = a["pending"]; h.append(f"<p><b>오늘 시가 매수 예정:</b> {E(p['name'])}({E(p['code'])}) {p['amt']/1e4:,.0f}만 원 — {E(p['why'])}</p>")
+    if a.get("pos"):
+        rows = "".join(f"<tr><td style='text-align:left'><b>{E(q['name'])}</b> {E(q['code'])}</td><td>{E(q['entry'][4:6])}/{E(q['entry'][6:])}</td><td>{won(q['px'])}</td>"
+                       f"<td>{won(q.get('last_px', q['px']))}</td><td class='{'p' if q.get('last_px', q['px']) > q['px'] else ''}'>{(q.get('last_px', q['px'])/q['px']-1)*100:+.1f}%</td>"
+                       f"<td>{max(0, 20 - q.get('held', 1))}일</td><td>{q['amt']/1e4:,.0f}만</td></tr>" for q in a["pos"])
+        h.append("<div class='scroll'><table><thead><tr><th style='text-align:left'>보유 종목</th><th>진입</th><th>진입가</th><th>어제 종가</th><th>수익률</th><th>남은 거래일</th><th>금액</th></tr></thead><tbody>" + rows + "</tbody></table></div>")
+    if a.get("closed"):
+        rows = "".join(f"<tr><td style='text-align:left'>{E(c['name'])}</td><td>{E(c['entry'][4:6])}/{E(c['entry'][6:])}</td><td>{E(c['exit'][4:6])}/{E(c['exit'][6:])}</td>"
+                       f"<td class='{'p' if c['ret'] > 0 else ''}'>{c['ret']*100:+.1f}%</td></tr>" for c in a["closed"][::-1][:20])
+        h.append("<div class='scroll'><table><thead><tr><th style='text-align:left'>청산 종목</th><th>진입</th><th>청산</th><th>수익률(비용 후)</th></tr></thead><tbody>" + rows + "</tbody></table></div>")
+    h.append("<p class='mut'>규칙 전문: 저장소 model/STRATEGY19.md. 손절·목표가 없음, 20거래일째 종가 매도. 계좌 고점 대비 −25%면 신규 매수 중단.</p>")
+    return "\n".join(h)
+
+
 def render():
     now = dt.datetime.now(KST)
     try: st = json.load(open(os.path.join(HERE, "paper", "state.json"), encoding="utf-8"))
@@ -72,7 +104,7 @@ def render():
            ("청산", f"{len(cl)}건" + (f" · 적중 {sum(x > 0 for x in r)/len(r)*100:.0f}%" if r else "")),
            ("건당 평균", f"{sum(r)/len(r)*100:+.2f}%" if r else "-"), ("누적(자산 기준)", f"{cum*100:+.2f}%"),
            ("감시 릴레이", ("정상 " if alive else "⚠ 멈춤 의심 ") + hb)]
-    h = ['<div class="kpi">' + "".join(f'<div class="{"r" if i == 0 else ""}"><b>{E(v)}</b><span>{E(k)}</span></div>' for i, (k, v) in enumerate(kpi)) + "</div>"]
+    h = [acct19(), "<h3>예측모델 12주 모의 운용</h3>", '<div class="kpi">' + "".join(f'<div class="{"r" if i == 0 else ""}"><b>{E(v)}</b><span>{E(k)}</span></div>' for i, (k, v) in enumerate(kpi)) + "</div>"]
     if st.get("status") == "stopped":
         h.append(f'<div class="box"><h3>자동 중단됨</h3><p>{E(st.get("stop_reason", ""))}</p></div>')
     pv = st.get("preview") or {}

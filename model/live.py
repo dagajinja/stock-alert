@@ -166,6 +166,11 @@ def main():
     df = panel.build()
     if st["started"] is None: st["started"] = str(today)
     settle(st, df)
+    try:
+        import strategy19
+        acct_lines = strategy19.run(df.copy(), pd.Timestamp(last))
+    except Exception as e:
+        acct_lines = [f"가상 2억 계좌 계산 오류: {e}"]
     weeks = (today - dt.date.fromisoformat(st["started"])).days / 7
     reason = check_stop(st, dev) if st["status"] == "running" else None
     msg = []
@@ -205,6 +210,7 @@ def main():
         msg.append(f"모의 운용 누적: 청산 {len(c)}건, 적중 {np.mean(r>0)*100:.0f}%, 평균 {r.mean()*100:+.2f}%/건, 열린 거래 {sum(t['status']=='open' for t in st['trades'])}건")
     if st["status"] == "finished" and not st.get("final_sent"):
         st["final_sent"] = True; msg.append("12주 모의 운용 종료 — 최종 성적표를 확인해 계속 여부를 판단하세요.")
+    if acct_lines: msg.append("\n".join(acct_lines))
     st["last_run"] = str(today)
     json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if msg: tg("\n\n".join(msg))
