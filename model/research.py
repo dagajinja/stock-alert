@@ -74,7 +74,7 @@ def walk(df, cal, k, feat_cols, shuffle=False, lag=False):
         same = (prev >= 0) & (df["code"].values[np.maximum(prev, 0)] == c["code"].values)
         X = df.loc[np.maximum(prev, 0), feat_cols].astype(np.float32).set_axis(c.index)
         X.loc[~same] = np.nan
-    out = []
+    out, qinfo = [], {}
     for Y in DEV_YEARS:
         ys = np.searchsorted(cal, pd.Timestamp(f"{Y}-01-01"))
         tr = c["di"] <= ys - h - 5 - 1            # 퍼지 H + 엠바고 5
@@ -94,17 +94,17 @@ def walk(df, cal, k, feat_cols, shuffle=False, lag=False):
         o = c.loc[te, ["code", "date", "di", "ret", "y", "days", "kospi_r60", "kospi_vol20", "m_d20", "m_d60", "breadth", "r60", "nscene"] + SC].copy()
         o["p"] = p; o["fold"] = Y
         if p_val is not None:
-            o["p_val_q"] = json.dumps(np.quantile(p_val.values, np.linspace(0, 1, 1001)).tolist())
-            o["val_weeks"] = va1.sum() and c.loc[va1, "date"].dt.to_period("W").nunique()
-            o["val_n"] = int(va1.sum())
+            qinfo[int(Y)] = {"q": np.quantile(p_val.values, np.linspace(0, 1, 1001)).tolist(),
+                             "weeks": int(c.loc[va1, "date"].dt.to_period("W").nunique()), "n": int(va1.sum())}
         out.append(o)
         print(f"조합{k} {Y}: 학습 {tr.sum()} 평가 {te.sum()} AUC {roc_auc_score(o.y, o.p):.3f}", flush=True)
-    return pd.concat(out)
+    o = pd.concat(out); o.attrs["qinfo"] = qinfo
+    return o
 
 
-def threshold_for(fold_rows, n_week):
+def threshold_for(qi, n_week):
     """학습 마지막 1년(표본 밖) 확률 분포에서 주당 n_week개가 나오는 임계값"""
-    q = json.loads(fold_rows["p_val_q"].iloc[0]); weeks = fold_rows["val_weeks"].iloc[0]; nv = fold_rows["val_n"].iloc[0]
+    q, weeks, nv = qi["q"], qi["weeks"], qi["n"]
     frac = min(1.0, n_week * weeks / max(nv, 1))
     return float(np.interp(1 - frac, np.linspace(0, 1, 1001), q))
 
@@ -116,13 +116,14 @@ def market_ok(o, f):
     if f == "breadth50": return o["breadth"] >= 0.5
 
 
-def select_signals(o, n_week, f, h):
+def select_signals(o, n_week, f, h, qinfo):
     """날마다: 시장 필터 통과 + 확률 ≥ 임계값 → 확률 상위 ceil(n/2)개, 최근 H거래일 안에 고른 종목은 건너뜀"""
     o = o[market_ok(o, f)]
     keep = []
     for Y, g in o.groupby("fold"):
-        if "p_val_q" not in g or g["p_val_q"].isna().all(): continue
-        thr = threshold_for(g, n_week)
+        qi = qinfo.get(int(Y)) or qinfo.get(str(int(Y)))
+        if not qi: continue
+        thr = threshold_for(qi, n_week)
         g = g[g["p"] >= thr].sort_values(["di", "p"], ascending=[True, False])
         last = {}
         kday = math.ceil(n_week / 2)
@@ -148,7 +149,8 @@ def stats(t):
 def cmd_dev(k):
     df, cal = load()
     o = walk(df, cal, k, feats(df))
-    o.to_parquet(f"work/oos_{k}.parquet")
+    json.dump(o.attrs["qinfo"], open(f"work/oosq_{k}.json", "w"))
+    o.attrs = {}; o.to_parquet(f"work/oos_{k}.parquet")
 
 
 def scorecard(df, cal):
@@ -231,10 +233,10 @@ def cmd_select():
     for k, (u, d, h) in enumerate(COMBOS):
         if not os.path.exists(f"work/oos_{k}.parquet"):
             assert os.environ.get("DEBUG_PARTIAL"), f"oos_{k} 없음"; continue
-        o = pd.read_parquet(f"work/oos_{k}.parquet")
+        o = pd.read_parquet(f"work/oos_{k}.parquet"); qi = json.load(open(f"work/oosq_{k}.json"))
         for n in NS:
             for f in FILTERS:
-                s = select_signals(o, n, f, h)
+                s = select_signals(o, n, f, h, qi)
                 st = stats(s)
                 ok = st["n"] > 0 and all(v >= 30 for v in st["n_per_year"].values()) and st["years_pos"] >= 5
                 grid.append({"k": k, "up": u, "dn": d, "H": h, "n_week": n, "filter": f, "eligible": ok,
@@ -243,8 +245,8 @@ def cmd_select():
     E = G[G.eligible].sort_values(["year_median", "n"], ascending=False)
     best = (E if len(E) else G.sort_values(["year_median", "n"], ascending=False)).iloc[0].to_dict()
     k, n, f = int(best["k"]), int(best["n_week"]), best["filter"]; h = COMBOS[k][2]
-    o = pd.read_parquet(f"work/oos_{k}.parquet")
-    sel = select_signals(o, n, f, h); sel.to_csv("results/dev_trades.csv", encoding="utf-8-sig")
+    o = pd.read_parquet(f"work/oos_{k}.parquet"); qi = json.load(open(f"work/oosq_{k}.json"))
+    sel = select_signals(o, n, f, h, qi); sel.to_csv("results/dev_trades.csv", encoding="utf-8-sig")
     json.dump({"k": k, "n_week": n, "filter": f, "dev": stats(sel)}, open("results/selection_pending.json", "w"), default=float)
     print("선택:", COMBOS[k], n, f, flush=True)
     df, cal = load()
@@ -298,8 +300,8 @@ def cmd_holdout():
     complete = c["di"] <= len(cal) - 1 - h - 1       # 정답 창이 끝난 신호만
     c = c[(c.y >= 0) & complete]
     c["p"] = m.predict(c[fc].astype(np.float32)); c["fold"] = 9999
-    c["p_val_q"] = json.dumps(q); c["val_weeks"] = weeks; c["val_n"] = nv
-    s = select_signals(c, n, f, h); s.drop(columns=["p_val_q"]).to_csv("results/holdout_trades.csv", encoding="utf-8-sig")
+    s = select_signals(c, n, f, h, {9999: {"q": q, "weeks": weeks, "n": nv}})
+    s[["code", "date", "ret", "y", "days", "p"]].to_csv("results/holdout_trades.csv", encoding="utf-8-sig")
     res = {"selected": sel, "period": [str(c.date.min().date()), str(c.date.max().date())],
            "holdout": stats(s), "auc": float(roc_auc_score(c.y, c.p)), "baselines": baselines(df, cal, s, k),
            "regimes": regimes(s)}

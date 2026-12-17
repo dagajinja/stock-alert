@@ -61,7 +61,7 @@ jobs:
         env: {THREADS: '4'}
         run: python research.py dev ${{ matrix.k }}
       - uses: actions/upload-artifact@v4
-        with: {name: 'oos-${{ matrix.k }}', path: 'model/work/oos_*.parquet', retention-days: 5}
+        with: {name: 'oos-${{ matrix.k }}', path: 'model/work/oos*', retention-days: 5}
 
   select:
     needs: [stage, dev]
