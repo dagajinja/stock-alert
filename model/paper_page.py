@@ -1,0 +1,94 @@
+# -*- coding: utf-8 -*-
+"""결과 보고서(model/report.html)의 '모의 운용 현황' 칸을 paper/state.json으로 다시 그린다.
+평일 09:10 Claude 예약 작업이 실행 → 아티팩트로 다시 올린다. 표시만 바꾸고 계산은 하지 않는다(계산은 live.py)."""
+import os, json, math, re, datetime as dt, html
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KST = dt.timezone(dt.timedelta(hours=9))
+E = html.escape
+
+
+def wdays(a, b):
+    """a(포함)~b(포함) 평일 수"""
+    n, d = 0, a
+    while d <= b:
+        n += d.weekday() < 5; d += dt.timedelta(days=1)
+    return n
+
+
+def won(x): return f"{x:,.0f}원"
+
+
+def render():
+    now = dt.datetime.now(KST)
+    try: st = json.load(open(os.path.join(HERE, "paper", "state.json"), encoding="utf-8"))
+    except Exception: st = {"started": None, "status": "running", "trades": []}
+    try: hb = json.load(open(os.path.join(HERE, "..", "jobs_state.json"), encoding="utf-8")).get("heartbeat", "기록 없음")
+    except Exception: hb = "기록 없음"
+    meta = json.load(open(os.path.join(HERE, "models", "final.json"), encoding="utf-8"))["selected"]
+    dev_hit = json.load(open(os.path.join(HERE, "results", "selection.json"), encoding="utf-8"))["dev"]["hit"]
+    tr = st.get("trades", [])
+    op = [t for t in tr if t["status"] == "open"]
+    cl = sorted([t for t in tr if t["status"] == "closed"], key=lambda t: t["exit_date"], reverse=True)
+    sk = [t for t in tr if t["status"] == "skipped"]
+    slots = max(1, meta["n_week"] * math.ceil(meta["H"] / 5))
+    r = [t["ret"] for t in sorted(cl, key=lambda t: t["exit_date"])]
+    cum = sum(r) / slots if r else 0.0
+    eq, peak, dd = 0.0, 0.0, 0.0
+    for x in r:
+        eq += x / slots; peak = max(peak, eq); dd = min(dd, eq - peak)
+    week = (int((now.date() - dt.date.fromisoformat(st["started"])).days / 7) + 1) if st.get("started") else 0
+    status = {"running": "운용 중", "stopped": "자동 중단", "finished": "12주 종료"}.get(st.get("status"), st.get("status"))
+    try:
+        hbt = dt.datetime.strptime(hb, "%Y-%m-%d %H:%M").replace(tzinfo=KST)
+        alive = (now - hbt).total_seconds() < 3 * 3600
+    except Exception:
+        alive = False
+    kpi = [("상태", status + (f" · {week}/12주차" if week else " · 첫 신호 대기")), ("열린 가상 거래", f"{len(op)}건"),
+           ("청산", f"{len(cl)}건" + (f" · 적중 {sum(x > 0 for x in r)/len(r)*100:.0f}%" if r else "")),
+           ("건당 평균", f"{sum(r)/len(r)*100:+.2f}%" if r else "-"), ("누적(자산 기준)", f"{cum*100:+.2f}%"),
+           ("감시 릴레이", ("정상 " if alive else "⚠ 멈춤 의심 ") + hb)]
+    h = ['<div class="kpi">' + "".join(f'<div class="{"r" if i == 0 else ""}"><b>{E(v)}</b><span>{E(k)}</span></div>' for i, (k, v) in enumerate(kpi)) + "</div>"]
+    if st.get("status") == "stopped":
+        h.append(f'<div class="box"><h3>자동 중단됨</h3><p>{E(st.get("stop_reason", ""))}</p></div>')
+    # 열린 거래
+    if op:
+        rows = []
+        for t in op:
+            ed = dt.date.fromisoformat(t["entry_date"])
+            used = wdays(ed, now.date() - dt.timedelta(days=1)) if now.date() > ed else 0
+            px = t.get("entry_px")
+            rows.append(f"<tr><td style='text-align:left'><b>{E(t['name'])}</b> {E(t['code'])}</td><td>{E(t['signal_date'][5:])}</td><td>{E(t['entry_date'][5:])}</td>"
+                        f"<td>{won(px) if px else '오늘 시가'}</td><td>{won(px*(1+t['up'])) if px else '+' + str(int(t['up']*100)) + '%'}</td>"
+                        f"<td>{won(px*(1-t['dn'])) if px else '−' + str(int(t['dn']*100)) + '%'}</td><td>{max(0, t['H']-used)}일</td>"
+                        f"<td>{t['p']*100:.0f}%</td><td style='text-align:left;white-space:normal'>{E(t.get('why',''))}</td></tr>")
+        h.append("<h3>열린 가상 거래</h3><div class='scroll'><table><thead><tr><th style='text-align:left'>종목</th><th>신호일</th><th>진입일</th><th>진입가</th>"
+                 "<th>목표가</th><th>손절가</th><th>남은 기간</th><th>확률</th><th style='text-align:left'>근거 장면</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table></div>")
+    else:
+        h.append("<p class='mut'>열린 가상 거래가 없습니다. 신호는 급락 직후 몰려 나오고 몇 주씩 없을 수 있습니다.</p>")
+    if cl:
+        rows = "".join(f"<tr><td style='text-align:left'>{E(t['name'])} {E(t['code'])}</td><td>{E(t['entry_date'][5:])}</td><td>{E(t['exit_date'][5:])}</td>"
+                       f"<td>{E(t['exit'])}</td><td class='{'p' if t['ret'] > 0 else ''}'>{t['ret']*100:+.1f}%</td></tr>" for t in cl[:30])
+        h.append("<h3>청산 기록(최근 30건)</h3><div class='scroll'><table><thead><tr><th style='text-align:left'>종목</th><th>진입</th><th>청산</th><th>사유</th><th>손익(비용 후)</th></tr></thead><tbody>" + rows + "</tbody></table></div>")
+    if sk:
+        h.append(f"<p class='mut'>미체결 {len(sk)}건(상한가 근처 시가): " + ", ".join(E(t['name']) for t in sk[-10:]) + "</p>")
+    hit = sum(x > 0 for x in r) / len(r) if r else None
+    h.append("<h3>자동 중단까지 남은 여유</h3><div class='bars'>"
+             f"<div class='row'><span>누적 손익 (기준 −8%)</span><div class='trk'><div class='bar' style='left:{50 if cum>=0 else 50-min(50,-cum/0.16*100)}%;width:{min(50,abs(cum)/0.16*100)}%'></div></div><span class='v'>{cum*100:+.1f}%</span></div>"
+             f"<div class='row'><span>고점 대비 (기준 −15%)</span><div class='trk'><div class='bar' style='left:{50-min(50,-dd/0.30*100)}%;width:{min(50,-dd/0.30*100)}%'></div></div><span class='v'>{dd*100:+.1f}%</span></div>"
+             "</div>" + f"<p class='mut'>세 번째 기준: 청산 20건 이상에서 기대값이 마이너스이고 적중률이 {max(0,(dev_hit-0.15)*100):.0f}% 미만이면 중단"
+             + (f" (현재 {len(r)}건, 적중률 {hit*100:.0f}%)" if r else "") + f". 갱신 {now:%m/%d %H:%M}.</p>")
+    return "\n".join(h)
+
+
+def main():
+    p = os.path.join(HERE, "report.html")
+    s = open(p, encoding="utf-8").read()
+    body = render()
+    s = re.sub(r"<!--PAPER-->.*?<!--/PAPER-->", lambda m: "<!--PAPER-->" + body + "<!--/PAPER-->", s, flags=re.S)
+    open(p, "w", encoding="utf-8").write(s)
+    print("갱신 완료")
+
+
+if __name__ == "__main__":
+    main()

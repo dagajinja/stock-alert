@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>1주~1개월 상승 예측 모델 결과</title>
-<meta name="claude:search" content="국내 주식 단기 상승 예측 모델의 검증 결과 보고서. 2015년부터 전 종목 데이터로 만든 장면 20개 성적표, 메타 모델, 봉인 12개월 평가, 기준선 비교와 국면별 성적을 막대 그래프로 보여 준다. 주가 예측 백테스트, 트리플 배리어, 퀀트 전략 검증 리포트.">
+<meta name="claude:search" content="국내 주식 단기 상승 예측 모델의 검증 결과 보고서. 2015년부터 전 종목 데이터로 만든 장면 20개 성적표, 메타 모델, 봉인 12개월 평가, 기준선 비교와 국면별 성적을 막대 그래프로 보여 주고, 맨 위에서 12주 모의 운용의 열린 가상 거래·청산 기록·자동 중단 여유를 매일 갱신한다. 주가 예측 백테스트, 트리플 배리어, 퀀트 전략 검증 리포트.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8edf0);--mut:light-dark(#5b6670,#9aa8b2);--red:#e3120b;--sl:light-dark(#2e6f8e,#7fb6d0);--pn:light-dark(#e3ecf0,#1a2830);--ln:light-dark(#d5dde2,#2b3a44);--neg:light-dark(#b8b8b8,#4a5964)}
@@ -34,10 +34,16 @@ nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:8px 10px;bord
 <div class="kpi" id="kpi"></div>
 </main></header>
 <nav><div class="scroll">
-<a href="#c">결론</a><a href="#b">기준선 비교</a><a href="#y">연도별</a><a href="#s">장면 20개</a><a href="#g">조합 비교</a><a href="#r">국면별</a><a href="#v">검증</a><a href="#o">운용 규칙</a><a href="#w">주의할 점</a><a href="#i">장중 감시 수정</a>
+<a href="#p">모의 운용 현황</a><a href="#c">결론</a><a href="#b">기준선 비교</a><a href="#y">연도별</a><a href="#s">장면 20개</a><a href="#g">조합 비교</a><a href="#r">국면별</a><a href="#v">검증</a><a href="#o">운용 규칙</a><a href="#w">주의할 점</a><a href="#i">장중 감시 수정</a>
 </div></nav>
 <main>
 <style>.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}.box{background:var(--pn);padding:16px 18px}.box h3{margin:0 0 6px;font-size:16px}.box p{margin:0}ul{padding-left:20px;margin:6px 0}</style>
+<section id="p"><h2>모의 운용 현황</h2>
+<p class="mut">평일 아침 08:10~08:55 신호 계산 → 텔레그램(Lucky) 발송, 이 칸은 평일 09:10에 갱신됩니다. 진입가·목표가·손절가는 그날 시가 기준.</p>
+<!--PAPER--><div class="kpi"><div class="r"><b>운용 중 · 첫 신호 대기</b><span>상태</span></div><div class=""><b>0건</b><span>열린 가상 거래</span></div><div class=""><b>0건</b><span>청산</span></div><div class=""><b>-</b><span>건당 평균</span></div><div class=""><b>+0.00%</b><span>누적(자산 기준)</span></div><div class=""><b>정상 2026-12-17 18:25</b><span>감시 릴레이</span></div></div>
+<p class='mut'>열린 가상 거래가 없습니다. 신호는 급락 직후 몰려 나오고 몇 주씩 없을 수 있습니다.</p>
+<h3>자동 중단까지 남은 여유</h3><div class='bars'><div class='row'><span>누적 손익 (기준 −8%)</span><div class='trk'><div class='bar' style='left:50%;width:0.0%'></div></div><span class='v'>+0.0%</span></div><div class='row'><span>고점 대비 (기준 −15%)</span><div class='trk'><div class='bar' style='left:50.0%;width:-0.0%'></div></div><span class='v'>+0.0%</span></div></div><p class='mut'>세 번째 기준: 청산 20건 이상에서 기대값이 마이너스이고 적중률이 16% 미만이면 중단. 갱신 12/17 18:27.</p><!--/PAPER-->
+</section>
 <section id="c"><h2>결론: 채택. 실전 투입 전 12주 모의 운용</h2>
 <div class="two">
 <div class="box"><h3>확실한 것</h3><p>“투매 반등(3일 −15%·RSI&lt;25)”과 “20일선 대비 −15% 과대 이격”은 18개 조합 모두에서 비용 뒤 플러스였다. 돌파·신고가·골든크로스류는 대부분 비용 뒤 마이너스였다.</p></div>
