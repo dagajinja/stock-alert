@@ -185,10 +185,18 @@ def main():
         lines = []
         for _, r in sig.iterrows():
             if r.code in held: continue
-            st["trades"].append({"code": r.code, "name": r["name"], "signal_date": str(last)[:10], "entry_date": str(today),
+            st["trades"].append({"code": r.code, "name": r["name"], "signal_date": pd.Timestamp(last).strftime("%Y-%m-%d"), "entry_date": str(today),
                                  "signal_close": float(r.aclose), "entry_px": None, "up": sel["up"], "dn": sel["dn"], "H": sel["H"],
                                  "p": float(r.p), "why": r.why, "status": "open"})
-            lines.append(f"• {r['name']}({r.code}) 확률 {r.p*100:.0f}% | 어제 종가 {r.raw_close:,.0f}원\n  근거: {r.why}")
+            pv = st.get("preview") or {}
+            mark = ("" if pv.get("date") != pd.Timestamp(last).strftime("%Y-%m-%d") else (" [예비와 같음]" if r.code in pv.get("codes", []) else " [예비에 없던 신규]"))
+            lines.append(f"• {r['name']}({r.code}){mark} 확률 {r.p*100:.0f}% | 어제 종가 {r.raw_close:,.0f}원\n  근거: {r.why}")
+        pv = st.get("preview") or {}
+        if pv.get("date") == pd.Timestamp(last).strftime("%Y-%m-%d"):
+            got = set(sig["code"]) if len(sig) else set()
+            dropped = [n for c, n in zip(pv.get("codes", []), pv.get("names", [])) if c not in got]
+            if dropped:
+                msg.append("어젯밤 예비 신호였으나 확정에서 빠짐(KRX 자료 기준 확률 미달 등): " + ", ".join(dropped) + " — 진입하지 마세요.")
         if lines:
             msg.insert(0, f"📈 예측모델 신호 {today:%m/%d}{tag} ({int(weeks)+1}/{WEEKS}주차)\n오늘 시가 진입 · 목표 +{sel['up']*100:.0f}% / 손절 −{sel['dn']*100:.0f}% / 최대 {sel['H']}거래일\n" + "\n".join(lines))
     c = [t for t in st["trades"] if t["status"] == "closed"]
@@ -202,8 +210,79 @@ def main():
     if msg: tg("\n\n".join(msg))
 
 
+def fetch_daum_today(codes, today):
+    """다음금융 일별 시세(/api/quote/A코드/days)의 오늘 값 = KRX 정규장 기준(12/17 19:15 확인: NXT 거래 중에도
+    삼성전자 179,000 = regularTradePrice, 첫 화면 tradePrice 180,500은 NXT). 휴장이면 오늘 날짜가 없다."""
+    import concurrent.futures as cf
+    H = {"Referer": "https://finance.daum.net/", "User-Agent": "Mozilla/5.0"}
+    ds = today.strftime("%Y-%m-%d")
+
+    def one(c):
+        for _ in range(3):
+            try:
+                d = requests.get(f"https://finance.daum.net/api/quote/A{c}/days?symbolCode=A{c}&page=1&perPage=1&pagination=true",
+                                 headers=H, timeout=15).json()["data"]
+                if not d or d[0]["date"][:10] != ds: return None
+                r = d[0]
+                return {"code": c, "open": r["openingPrice"], "high": r["highPrice"], "low": r["lowPrice"], "close": r["tradePrice"],
+                        "chg": (r["tradePrice"] - r["prevClosingPrice"]) if r.get("prevClosingPrice") else r.get("changePrice"),
+                        "vol": r["accTradeVolume"], "val": r["accTradePrice"]}
+            except Exception:
+                time.sleep(1)
+        return None
+    with cf.ThreadPoolExecutor(8) as ex:
+        return [x for x in ex.map(one, codes) if x]
+
+
+def preview():
+    """평일 18~20시 하루 한 번: 오늘 정규장 종가(다음금융)로 같은 계산을 미리 → '내일 아침 진입 후보' 예비 신호.
+    다음 날 아침 KRX 자료로 확정할 때 예비와 다른 점을 표시한다."""
+    import shutil, tempfile
+    now = dt.datetime.now(KST); today = now.date()
+    if today.weekday() >= 5 or not os.path.exists("models/final.txt"): return
+    st = load_state()
+    if st.get("status") != "running" or (st.get("preview") or {}).get("date") == str(today): return
+    p = f"{CACHE}/krx_live.parquet"
+    if not os.path.exists(p) or not os.path.exists(f"{CACHE}/dart_fin.parquet"):   # 첫 실행: 캐시부터 만든다
+        update_cache(today)
+        os.system("git fetch -q --depth 1 origin model-data && git show FETCH_HEAD:data/dart_fin.parquet > %s/dart_fin.parquet && git show FETCH_HEAD:data/dart_corp.parquet > %s/dart_corp.parquet" % (CACHE, CACHE))
+    k = pd.read_parquet(p); k["date"] = k["date"].astype(str)
+    if (k["date"] == today.strftime("%Y%m%d")).any(): return
+    last = k[k["date"] == k["date"].max()].set_index("code")
+    rows = fetch_daum_today(list(last.index), today)
+    if len(rows) < 0.8 * len(last):
+        print("다음금융 오늘 자료 부족(휴장 또는 지연)", len(rows), len(last)); return
+    t = pd.DataFrame(rows).set_index("code")
+    t["date"] = today.strftime("%Y%m%d"); t["name"] = last["name"]; t["market"] = last["market"]; t["sect"] = last["sect"]
+    t["shares"] = last["shares"]; t["cap"] = t["close"] * last["shares"]; t["fluc"] = float("nan")
+    tmp = tempfile.mkdtemp()
+    try:
+        pd.concat([k, t.reset_index()[k.columns]], ignore_index=True).to_parquet(f"{tmp}/krx_live.parquet", index=False)
+        for f in ("dart_fin.parquet", "dart_corp.parquet"):
+            if os.path.exists(f"{CACHE}/{f}"): shutil.copy(f"{CACHE}/{f}", tmp)
+        panel.DATA = tmp
+        df = panel.build()
+    finally:
+        panel.DATA = CACHE; shutil.rmtree(tmp, ignore_errors=True)
+    meta = json.load(open("models/final.json", encoding="utf-8"))
+    sig, sel = signals(df, meta, pd.Timestamp(today))
+    held = {x["code"] for x in st["trades"] if x["status"] == "open"
+            or (pd.Timestamp(today) - pd.Timestamp(x["signal_date"])).days <= sel["H"] * 1.5}
+    sig = sig[~sig["code"].isin(held)]
+    st["preview"] = {"date": str(today), "codes": sig["code"].tolist(), "names": sig["name"].tolist()}
+    json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if len(sig):
+        lines = [f"• {r['name']}({r.code}) 확률 {r.p*100:.0f}% | 오늘 종가 {r.raw_close:,.0f}원\n  근거: {r.why}" for _, r in sig.iterrows()]
+        tg(f"🌙 예측모델 예비 신호 {today:%m/%d} (오늘 정규장 종가 기준)\n내일 시가 진입 후보 · 목표 +{sel['up']*100:.0f}% / 손절 −{sel['dn']*100:.0f}% / 최대 {sel['H']}거래일\n"
+           + "\n".join(lines) + "\n내일 08:10~08:55 KRX 자료로 확정 신호를 다시 보냅니다(달라지면 표시).")
+    else:
+        print("예비 신호 없음")
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["dart"]:      # 장 마감 뒤(16~17시) 하루 한 번: 올해·작년 실적 새로 받기
+    if sys.argv[1:] == ["preview"]:
+        preview()
+    elif sys.argv[1:] == ["dart"]:      # 장 마감 뒤(16~17시) 하루 한 번: 올해·작년 실적 새로 받기
         update_dart(dt.datetime.now(KST).date())
     else:
         main()

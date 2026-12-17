@@ -51,6 +51,10 @@ def render():
     h = ['<div class="kpi">' + "".join(f'<div class="{"r" if i == 0 else ""}"><b>{E(v)}</b><span>{E(k)}</span></div>' for i, (k, v) in enumerate(kpi)) + "</div>"]
     if st.get("status") == "stopped":
         h.append(f'<div class="box"><h3>자동 중단됨</h3><p>{E(st.get("stop_reason", ""))}</p></div>')
+    pv = st.get("preview") or {}
+    if pv.get("date"):
+        h.append(f"<p class='mut'>최근 예비 신호({E(pv['date'][5:])} 저녁, 다음 날 아침 KRX로 확정): "
+                 + (", ".join(E(n) for n in pv.get("names", [])) or "없음") + "</p>")
     # 열린 거래
     if op:
         rows = []

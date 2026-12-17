@@ -131,6 +131,10 @@ def other_jobs(t):
         s['hold_ts'] = time.time()
         if run(['python', 'holdings/dart_fin.py'], 1500) == 0: s['hold_day'] = today
         ran.append('holdings')
+    # ⑤ 예측모델 예비 신호: 평일 18:05~19:30 하루 한 번(오늘 정규장 종가 기준, 다음 날 아침 KRX로 확정)
+    if wd and 1805 <= hm <= 1930 and s.get('pv_day') != today and os.path.exists('model/models/final.txt'):
+        s['pv_day'] = today
+        run(['python', 'model/live.py', 'preview'], 1800); ran.append('preview')
     jsave(s)
     if ran: commit_all(f"정시 작업 {t:%m/%d %H:%M}: {', '.join(ran)}")
 
