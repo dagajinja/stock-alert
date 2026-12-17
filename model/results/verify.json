@@ -1,0 +1,188 @@
+{
+ "barrier_checked": 5000,
+ "barrier_mismatch": 0,
+ "trades_recalc": {
+  "n": 1604,
+  "mean": 0.008404977574350126,
+  "hit": 0.3584788029925187
+ },
+ "trades_match": true,
+ "adj_vs_daum": {
+  "checked": 21,
+  "match": 21,
+  "detail": [
+   {
+    "code": "114810",
+    "date": "2026-12-11",
+    "ours": 0.9556,
+    "daum": 0.9556,
+    "match": true
+   },
+   {
+    "code": "239340",
+    "date": "2026-09-21",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "001290",
+    "date": "2026-09-09",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "304840",
+    "date": "2026-11-20",
+    "match": null,
+    "note": "다음금융 기준가 없음(거래 재개일) — 비교 불가"
+   },
+   {
+    "code": "002780",
+    "date": "2026-09-07",
+    "ours": 10.0,
+    "daum": 10.0,
+    "match": true
+   },
+   {
+    "code": "006490",
+    "date": "2026-09-10",
+    "match": null,
+    "note": "다음금융 기준가 없음(거래 재개일) — 비교 불가"
+   },
+   {
+    "code": "376930",
+    "date": "2026-09-07",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "210120",
+    "date": "2026-08-20",
+    "match": null,
+    "note": "다음금융 기준가 없음(거래 재개일) — 비교 불가"
+   },
+   {
+    "code": "012170",
+    "date": "2026-08-28",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "014160",
+    "date": "2026-10-12",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "019680",
+    "date": "2026-09-10",
+    "ours": 2.0,
+    "daum": 2.0,
+    "match": true
+   },
+   {
+    "code": "067390",
+    "date": "2026-08-28",
+    "ours": 10.0,
+    "daum": 10.0,
+    "match": true
+   },
+   {
+    "code": "083660",
+    "date": "2026-08-26",
+    "ours": 0.5,
+    "daum": 0.5,
+    "match": true
+   },
+   {
+    "code": "196450",
+    "date": "2026-09-14",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "317240",
+    "date": "2026-12-07",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "002630",
+    "date": "2026-09-22",
+    "match": null,
+    "note": "다음금융 기준가 없음(거래 재개일) — 비교 불가"
+   },
+   {
+    "code": "036800",
+    "date": "2026-08-18",
+    "ours": 0.2,
+    "daum": 0.2,
+    "match": true
+   },
+   {
+    "code": "047400",
+    "date": "2026-11-16",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "297570",
+    "date": "2026-09-14",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "043200",
+    "date": "2026-08-27",
+    "ours": 2.0,
+    "daum": 2.0,
+    "match": true
+   },
+   {
+    "code": "032080",
+    "date": "2026-10-13",
+    "ours": 2.0,
+    "daum": 2.0,
+    "match": true
+   },
+   {
+    "code": "192440",
+    "date": "2026-12-14",
+    "ours": 0.3384,
+    "daum": 0.3384,
+    "match": true
+   },
+   {
+    "code": "034940",
+    "date": "2026-08-27",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "012280",
+    "date": "2026-08-28",
+    "ours": 5.0,
+    "daum": 5.0,
+    "match": true
+   },
+   {
+    "code": "099220",
+    "date": "2026-09-18",
+    "ours": 10.0,
+    "daum": 10.0,
+    "match": true
+   }
+  ],
+  "note": "최근 120일 권리락·분할일 계수: 우리(KRX 전일대비) vs 다음금융 기준가"
+ }
+}
