@@ -13,7 +13,9 @@ TODAY = NOW.date()
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'auto'
 if MODE == 'auto':  # 예약 실행: 현재 한국 시각으로 판단 (GitHub 예약이 늦거나 빠지는 것에 대비해 여러 번 걸어 둠)
     hm = NOW.hour * 100 + NOW.minute
-    MODE = 'pre' if 1450 <= hm < 1520 else ('final' if 1535 <= hm < 2000 else 'skip')
+    # GitHub 예약이 몇 시간씩 늦게 도는 일이 잦아서(12월 실측), 확정은 다음 날 08:50 전까지 늦게라도 보낸다
+    MODE = 'pre' if 1450 <= hm < 1520 else ('final' if (hm >= 1535 or hm < 850) else 'skip')
+LATE = MODE == 'final' and NOW.hour < 9
 STATE = 'sure_state.json'
 TESTING = MODE == 'test'
 
@@ -84,6 +86,9 @@ def main():
     global TODAY, MODE
     if MODE == 'test':  # 수동 테스트: 마지막 거래일 기준으로 확정 판정을 돌리고 결과를 무조건 보냄
         TODAY = idx['KOSDAQ'].index[-1].date(); MODE = 'final'; tg(f'[테스트] 확실 신호 알림 연결 확인 — {TODAY} 종가 기준으로 판정합니다')
+    if LATE:  # 새벽에 돈 지연 실행: 직전 거래일 종가로 판정(오늘 장 시작 전 매수용)
+        last = idx['KOSDAQ'].index[-1].date()
+        if (TODAY - last).days <= 4: TODAY = last
     if idx['KOSDAQ'].index[-1].date() != TODAY:
         print('휴장 또는 오늘 데이터 없음'); return
     if MODE in ('pre', 'final') and done(MODE):
@@ -106,6 +111,7 @@ def main():
                          columns=['date', 'o', 'h', 'l', 'c', 'v'])
         d['date'] = pd.to_datetime(d.date); d = d.set_index('date').sort_index().astype(float)
         d = d[(d.c > 0) & (d.o > 0)]
+        d = d[d.index.date <= TODAY]
         if len(d) < 260 or d.index[-1].date() != TODAY: return None
         if (d.c.pct_change().iloc[-260:-1].abs() > 0.31).any(): return None  # 액면분할 등 시세 왜곡
         if d.c.iloc[-1] / d.c.iloc[-4] - 1 > -0.12: return None                # 3일 −12%도 안 빠진 종목은 건너뜀
@@ -131,7 +137,7 @@ def main():
     i1 = {m: (idx[m].iloc[-1] / idx[m].iloc[-2] - 1) * 100 for m in idx}
     md = f'{TODAY.month}/{TODAY.day}'
     head = (f"[급락 반등 신호 사전 후보 {md} {dt.datetime.now(KST):%H:%M}] 현재가를 종가로 가정" if MODE == 'pre'
-            else f"[급락 반등 신호 확정 {md}] KRX 정규장 종가 기준") + f"\n코스피 {i1['KOSPI']:+.1f}% · 코스닥 {i1['KOSDAQ']:+.1f}%"
+            else f"[급락 반등 신호 확정 {md}] KRX 정규장 종가 기준" + (" (GitHub 지연으로 늦게 발송 — 오늘 09:00 시가 매수 기준)" if LATE else "")) + f"\n코스피 {i1['KOSPI']:+.1f}% · 코스닥 {i1['KOSDAQ']:+.1f}%"
     if not res:
         if MODE == 'final': tg(head + '\n신규 신호 없음')
         mark(MODE); print('신호 없음'); return
