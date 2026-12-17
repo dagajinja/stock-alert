@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1주~1개월 상승 예측 모델 결과</title>
+<meta name="claude:search" content="국내 주식 단기 상승 예측 모델의 검증 결과 보고서. 2015년부터 전 종목 데이터로 만든 장면 20개 성적표, 메타 모델, 봉인 12개월 평가, 기준선 비교와 국면별 성적을 막대 그래프로 보여 준다. 주가 예측 백테스트, 트리플 배리어, 퀀트 전략 검증 리포트.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8edf0);--mut:light-dark(#5b6670,#9aa8b2);--red:#e3120b;--sl:light-dark(#2e6f8e,#7fb6d0);--pn:light-dark(#e3ecf0,#1a2830);--ln:light-dark(#d5dde2,#2b3a44);--neg:light-dark(#b8b8b8,#4a5964)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif KR",serif;line-height:1.15;margin:0}
+h2{font-size:26px;margin:0 0 12px}
+main{max-width:1240px;margin:0 auto;padding:0 18px}
+section{padding:34px 0;border-top:1px solid var(--ln)}
+.scroll{overflow-x:auto}html{scroll-padding-top:60px;scroll-behavior:smooth}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<style>
+.top{background:var(--pn)}.tab{background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;display:inline-block;margin-top:22px}
+.top h1{font-size:clamp(30px,4.6vw,48px);margin:14px 0 10px;max-width:24ch}
+.lead{font-size:18px;max-width:68ch;margin:0 0 20px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);margin-bottom:24px}
+.kpi div{background:var(--bg);padding:14px}.kpi b{display:block;font-size:26px;font-family:"Noto Serif KR",serif}.kpi span{font-size:13px;color:var(--mut)}
+.kpi .r b{color:var(--red)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+nav .scroll{display:flex;gap:4px;padding:8px 18px;max-width:1240px;margin:0 auto;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:4px}nav a:hover{background:var(--pn)}
+</style>
+<header class="top"><main>
+<span class="tab">예측모델 1차 결과 · 2026-12-17</span>
+<h1>급락·과대 이격 종목의 5일 반등 — 봉인 12개월에서 무작위의 3배</h1>
+<p class="lead">사전 등록한 규칙대로 2015년부터 전 종목(상장폐지 566개 포함)을 학습·검증했다. 216개 설정 중 선택된 것은 <b>목표 +20% / 손절 −10% / 최대 5거래일, 주 3개</b>. 결과를 보지 않고 봉해 둔 2025.12~2026.12 구간에서 거래당 <b>+3.44%</b>(비용 0.35% 차감)로 채택 기준을 넘었다. 다만 주 단위로 묶은 유의성은 아직 약해서 12주 모의 운용으로 확인한다.</p>
+<div class="kpi" id="kpi"></div>
+</main></header>
+<nav><div class="scroll">
+<a href="#c">결론</a><a href="#b">기준선 비교</a><a href="#y">연도별</a><a href="#s">장면 20개</a><a href="#g">조합 비교</a><a href="#r">국면별</a><a href="#v">검증</a><a href="#o">운용 규칙</a><a href="#w">주의할 점</a><a href="#i">장중 감시 수정</a>
+</div></nav>
+<main>
+<style>.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}.box{background:var(--pn);padding:16px 18px}.box h3{margin:0 0 6px;font-size:16px}.box p{margin:0}ul{padding-left:20px;margin:6px 0}</style>
+<section id="c"><h2>결론: 채택. 실전 투입 전 12주 모의 운용</h2>
+<div class="two">
+<div class="box"><h3>확실한 것</h3><p>“투매 반등(3일 −15%·RSI&lt;25)”과 “20일선 대비 −15% 과대 이격”은 18개 조합 모두에서 비용 뒤 플러스였다. 돌파·신고가·골든크로스류는 대부분 비용 뒤 마이너스였다.</p></div>
+<div class="box"><h3>의심스러운 것</h3><p>봉인 구간 119건은 거래 단위 t=2.66이지만, 같은 주 신호를 하나로 묶으면 t=1.52다. 2026년이 강세장이라 무작위도 +1.04%였다. 우연을 아직 배제 못 한다.</p></div>
+<div class="box"><h3>이미 반영된 것</h3><p>비용 0.35%, 다음 날 시가 진입, 상한가 근처 시가 미체결, 같은 날 목표·손절 동시 도달 시 손절 우선, 상장폐지 종목 포함.</p></div>
+<div class="box"><h3>핵심 질문과 답</h3><p>“1주~1개월 뒤 오를 종목을 미리 잡을 수 있나?” → 추세 추종으로는 안 되고, <b>급락 직후 과매도 반등</b>에서만 비용을 넘는 우위가 반복됐다. 모델의 역할은 그 후보 중 반등 확률이 높은 것을 고르는 것이다.</p></div>
+</div></section>
+<style>.bars{display:grid;gap:8px}.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}.trk{height:22px;position:relative;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--ln) calc(50% - 1px),var(--ln) calc(50% + 1px),transparent calc(50% + 1px))}.bar{position:absolute;top:3px;height:16px}.v{text-align:right;font-variant-numeric:tabular-nums}.hl .bar{background:var(--red)}.bar{background:var(--sl)}.neg .bar{background:var(--neg)}</style>
+<section id="b"><h2>모델 선택은 무작위·모멘텀·장면만보다 높았다</h2>
+<p class="mut">거래당 평균 순수익(비용 차감). 같은 날, 같은 수의 종목을 고른 기준선. 가운데 선이 0%.</p>
+<div class="two"><div><h3>개발 구간 2018~2025.11 (워크포워드)</h3><div class="bars" id="bd"></div></div><div><h3>봉인 12개월 2025.12~2026.12 (한 번만 평가)</h3><div class="bars" id="bh"></div></div></div>
+</section>
+<section id="y"><h2>개발 8개 연도 중 7개 플러스, 봉인 월별로는 9개월 중 8개 플러스</h2>
+<div class="two"><div><h3>개발 연도별 거래당 순수익</h3><div class="bars" id="yr"></div></div><div><h3>봉인 구간 월별(건수)</h3><div class="bars" id="mo"></div><p class="mut">26년 8~10월은 신호 0건: 7월 고확률 구간 뒤 임계값이 높게 유지돼 쉬었다(규칙 그대로).</p></div></div>
+</section>
+<section id="s"><h2>장면 20개 성적표 — 반등형만 살아남았다</h2>
+<p class="mut">선택 조합(목표 +20% / 손절 −10% / 5일) 기준, 개발 구간 전체 후보. 메타 모델을 쓰기 전 “장면만” 성적.</p>
+<div class="scroll"><table id="st"></table></div>
+<style>table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}th:nth-child(2),td:nth-child(2){text-align:left}th{position:sticky;top:0;background:var(--bg);font-weight:500;color:var(--mut)}td.p{color:var(--red);font-weight:700}</style>
+</section>
+<section id="g"><h2>이웃 조합도 플러스 — 한 점에 맞춘 결과가 아니다</h2>
+<p class="mut">선택 기준(8개 연도 모두 30건 이상, 5개 연도 이상 플러스)을 통과한 51개 중 상위 8개. 목표 15~20%, 손절 10%, 5~10일 구간에 몰려 있다.</p>
+<div class="scroll"><table id="gt"></table></div>
+</section>
+<section id="r"><h2>하락장에서 오히려 강했다</h2>
+<p class="mut">코스피 60일 수익률 +5% 초과 상승 / −5% 미만 하락 / 그 사이 횡보, 20일 변동성 상위 30% 고변동.</p>
+<div class="scroll"><table id="rt"></table></div>
+</section>
+<section id="v"><h2>검증 9개 항목 모두 통과</h2>
+<div class="scroll"><table id="vt"></table></div>
+<p class="mut">사전 등록 PREREG.md는 결과 수집 전 커밋(2026-12-17 00:17). 결과를 본 뒤 바꾼 것은 PREREG_CHANGES.md 5·6번 두 가지이며 둘 다 봉인 구간을 열기 전이다(선택 규칙 구현 오류 수정, 임계값을 직전 60거래일 분위수로 변경). 변경 전 선택 결과도 저장소에 보존했다.</p>
+</section>
+<section id="o"><h2>12주 모의 운용: 내일(12/18) 아침부터 자동</h2>
+<div class="two">
+<div class="box"><h3>매일 일어나는 일</h3><ul><li>08:10~08:55 전날 KRX 자료 반영 → 신호 계산 → 텔레그램(Lucky)</li><li>가상 진입: 그날 시가 / 청산: +20% 지정가 · −10% 손절 · 5거래일째 종가</li><li>16~17시: DART 실적 갱신</li><li>금요일: 누적 성적 요약</li></ul></div>
+<div class="box"><h3>자동 중단</h3><ul><li>누적 손익 −8% 이하</li><li>자산 고점 대비 −15%</li><li>청산 20건 이상에서 기대값 &lt;0 이고 적중률이 개발 구간(31%)보다 15%p 넘게 낮을 때</li></ul><p class="mut">중단되면 신규 신호를 멈추고 텔레그램으로 이유를 보낸다.</p></div>
+<div class="box"><h3>기대해야 할 모습</h3><p>적중률은 31~38%로 낮고, 거래 중앙값은 손실이다. 이기는 거래(+20%) 하나가 지는 거래(−10%) 두 개를 메우는 구조라 연속 손절이 나와도 정상이다. 신호는 급락 직후 몰려 나오고 몇 주씩 없을 수 있다.</p></div>
+</div></section>
+<section id="w"><h2>주의할 점</h2>
+<ul>
+<li><b>유의성</b>: 봉인 구간 주 단위 t=1.52. 12주 모의 운용 성적이 개발 구간(거래당 +1.65%)과 비슷하게 나와야 실전 비중을 늘릴 근거가 된다.</li>
+<li><b>강세장 편향</b>: 봉인 구간(2026)은 무작위도 +1.04%였다. 모델의 초과분은 약 +2.4%p.</li>
+<li><b>실적 결측</b>: 상장폐지 종목의 실적 결측률 35% vs 생존 19%. 결측이 “미래 상폐”를 알려 주는 단서가 될 수 있어 다음 버전에서 실적 피처 제외 비교로 점검할 것.</li>
+<li><b>체결</b>: 급락 다음 날 시가는 호가가 얇을 수 있다. 유동성 필터(20일 평균 거래대금 20억 이상)는 걸었지만 실제 체결가는 모의 운용에서 기록과 대조할 것.</li>
+<li><b>잠정실적</b>: 실적은 정기보고서 접수일 기준이라 잠정실적 발표(보통 2~4주 빠름)는 반영하지 않았다(보수적).</li>
+</ul></section>
+<section id="i"><h2>장중 감시 예약 지연: 원인과 해결</h2>
+<div class="two">
+<div class="box"><h3>원인</h3><p>GitHub 예약 실행이 3~20시간씩 늦게 도착했다(12/15 08:40 예약 → 12/16 02:02 시작). 늦게 깬 실행은 장 시작 전에 시간 제한으로 끝나 장중이 비었다.</p></div>
+<div class="box"><h3>해결</h3><p>실행이 끝나기 5시간 30분 전마다 다음 실행을 스스로 예약하는 릴레이로 바꿨다. 장 밖에는 대기만 하고, 예약은 끊겼을 때 되살리는 예비용이다. 12/17 05:44 첫 교대가 성공했고, 같은 날 장중 감시 기록이 남았다.</p></div>
+</div></section>
+<p class="mut" style="padding:20px 0 60px">자료: KRX OpenAPI(일별 전 종목), OpenDART(분기 실적). 코드·결과: github.com/dagajinja/stock-alert 의 model/ 폴더.</p>
+</main>
+<style>#up{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 2px 8px #0004}#up:focus-visible{outline:3px solid var(--sl)}</style>
+<button id="up" aria-label="맨 위로">↑</button>
+<script>
+{
+const D={"dev": {"n": 624, "hit": 0.3108974358974359, "mean": 0.016504678358059133, "median_trade": -0.10350000000000001, "year_median": 0.020126363553603123, "years_pos": 7, "years": 8, "per_year": {"2018": 0.04431614765355184, "2019": -0.021605561387963938, "2020": 0.01708889182477757, "2021": 0.017587633419500648, "2022": 0.0226650936877056, "2023": 0.028309477522940593, "2024": 0.004135503472060997, "2025": 0.02379331787262475}, "n_per_year": {"2018": 56, "2019": 79, "2020": 73, "2021": 84, "2022": 55, "2023": 114, "2024": 79, "2025": 84}, "pf": 1.2966447589100871}, "hold": {"n": 119, "hit": 0.37815126050420167, "mean": 0.03435682821202409, "median_trade": 0.0002974683544303999, "year_median": 0.03228013283589788, "years_pos": 2, "years": 2, "per_year": {"2025": 0.02983333333333333, "2026": 0.03472693233846243}, "n_per_year": {"2025": 9, "2026": 110}, "pf": 1.7170576807440647}, "bd": {"universe_mean": {"n": 367168, "hit": 0.06230662802858637, "mean": -0.003008919836618036, "median_trade": -0.010668458781361963, "year_median": -0.0017352146079183887, "years_pos": 2, "years": 8, "per_year": {"2018": 0.0003563170179548736, "2019": -0.007701331278076574, "2020": -0.007488413388908134, "2021": -0.0006812706871697163, "2022": -0.0006825340369486602, "2023": 0.0007023389845064523, "2024": -0.0027878951788881173, "2025": -0.007763128131994572}, "n_per_year": {"2018": 25789, "2019": 34971, "2020": 47190, "2021": 71998, "2022": 33844, "2023": 64935, "2024": 44592, "2025": 43849}, "pf": 0.9041378685987146}, "random_mean_of_20": -0.0037356991355484773, "random_p95": -0.0002493831735285349, "scene_only_random_mean": -0.0017728477035250194, "momentum60": {"n": 624, "hit": 0.23717948717948717, "mean": -0.008150731895473653, "median_trade": -0.10350000000000001, "year_median": -0.007985954852129561, "years_pos": 3, "years": 8, "per_year": {"2018": -0.012829981222918242, "2019": -0.03389462707282953, "2020": 0.013578385700045163, "2021": -0.008042941959850416, "2022": 0.010921907899528908, "2023": -0.007928967744408709, "2024": 0.002643850581142884, "2025": -0.022752191125431556}, "n_per_year": {"2018": 56, "2019": 79, "2020": 73, "2021": 84, "2022": 55, "2023": 114, "2024": 79, "2025": 84}, "pf": 0.8700806117041173}}, "bh": {"universe_mean": {"n": 59687, "hit": 0.13374771725836446, "mean": 0.0024513831460287244, "median_trade": -0.013763929618768319, "year_median": 0.00011822482050566178, "years_pos": 1, "years": 2, "per_year": {"2025": -0.002664121605649562, "2026": 0.0029005712466608855}, "n_per_year": {"2025": 4818, "2026": 54869}, "pf": 1.0603614882110468}, "random_mean_of_20": 0.01036830621291426, "random_p95": 0.02218588797441719, "scene_only_random_mean": 0.009899897081545444, "momentum60": {"n": 119, "hit": 0.2773109243697479, "mean": -0.008037427630115343, "median_trade": -0.10350000000000001, "year_median": -0.03656039646053209, "years_pos": 0, "years": 2, "per_year": {"2025": -0.07016666666666667, "2026": -0.0029541262543975044}, "n_per_year": {"2025": 9, "2026": 110}, "pf": 0.8790749228329878}}, "rd": {"상승": {"n": 216, "hit": 0.32407407407407407, "mean": 0.01937174469846356, "pf": 1.3545035593370094}, "하락": {"n": 142, "hit": 0.30985915492957744, "mean": 0.03207325150951518, "pf": 1.690087521954803}, "횡보": {"n": 266, "hit": 0.3007518796992481, "mean": 0.005865491451915847, "pf": 1.0956309453708004}, "고변동": {"n": 188, "hit": 0.35638297872340424, "mean": 0.03052423296095285, "pf": 1.5745317239276773}}, "rh": {"상승": {"n": 94, "hit": 0.3723404255319149, "mean": 0.029545314071449644, "pf": 1.5735245919889633}, "하락": {"n": 23, "hit": 0.43478260869565216, "mean": 0.05606129466955838, "pf": 2.5005722613514187}, "횡보": {"n": 2, "hit": 0.0, "mean": 0.010896628557378999, "pf": 21793257.114757996}, "고변동": {"n": 36, "hit": 0.3333333333333333, "mean": 0.0218979766475783, "pf": 1.4467038026768668}}, "leak": {"oos_auc": 0.7518914919196609, "shuffled_auc": 0.4893825884793688, "lag1_auc": 0.7312065494762786, "pit_max_rel_diff": 2.220446049250313e-12, "pit_bad_features": [], "fund_after_signal": 0, "fund_missing_delisted": 0.3465996458074847, "fund_missing_alive": 0.19392448960703285, "n_delisted_codes": 566, "vol20_only_auc": 0.7087767706069414, "pass": true}, "scenes": [{"scene": 5, "name": "투매 반등(3일 −15%, RSI<25)", "n": 2968, "hit": 0.2759433962264151, "mean": 0.0325217099105922, "years_pos": 9, "years": 11}, {"scene": 20, "name": "20일선 대비 −15% 과대 이격", "n": 48558, "hit": 0.1314304543020717, "mean": 0.0106892424961079, "years_pos": 9, "years": 11}, {"scene": 17, "name": "3일 하락 뒤 장대양봉", "n": 7271, "hit": 0.1393205886398019, "mean": 0.0030930237591926, "years_pos": 5, "years": 11}, {"scene": 15, "name": "매출 성장 가속 공시 직후", "n": 15752, "hit": 0.0625317420010157, "mean": 0.0015964365157384, "years_pos": 4, "years": 9}, {"scene": 13, "name": "실적 서프라이즈 공시 직후", "n": 16142, "hit": 0.0574278280262668, "mean": 0.0013281333346149, "years_pos": 5, "years": 9}, {"scene": 9, "name": "갭상승 유지 양봉", "n": 22602, "hit": 0.159454915494204, "mean": -0.0002587398209071, "years_pos": 2, "years": 11}, {"scene": 14, "name": "흑자전환 공시 직후", "n": 5876, "hit": 0.0690946221919673, "mean": -0.0004794968847473, "years_pos": 3, "years": 9}, {"scene": 1, "name": "52주 신고가 돌파+거래대금 2배", "n": 20223, "hit": 0.1564555209415022, "mean": -0.0012170338087543, "years_pos": 4, "years": 11}, {"scene": 19, "name": "소형주 거래 증가+20일선 돌파", "n": 940, "hit": 0.1819148936170213, "mean": -0.001626625233092, "years_pos": 3, "years": 11}, {"scene": 16, "name": "상대강도 상위+52주 고점 근처", "n": 37239, "hit": 0.1357179301270173, "mean": -0.0016312879482902, "years_pos": 4, "years": 11}, {"scene": 18, "name": "52주 저점 근처 반등", "n": 553, "hit": 0.0397830018083182, "mean": -0.0031565971069091, "years_pos": 3, "years": 11}, {"scene": 3, "name": "정배열 20일선 눌림", "n": 93931, "hit": 0.039411908741523, "mean": -0.0043449756562057, "years_pos": 1, "years": 11}, {"scene": 8, "name": "상한가 당일", "n": 5171, "hit": 0.2676464900406111, "mean": -0.0054680055226674, "years_pos": 2, "years": 11}, {"scene": 4, "name": "상승 추세 60일선 지지", "n": 43662, "hit": 0.0405157803123998, "mean": -0.0054932748157088, "years_pos": 1, "years": 11}, {"scene": 12, "name": "20·60일선 골든크로스", "n": 19088, "hit": 0.0655385582564962, "mean": -0.0059453603875598, "years_pos": 1, "years": 11}, {"scene": 2, "name": "20일 박스 돌파+거래 증가", "n": 21230, "hit": 0.0438059349976448, "mean": -0.0071740078579686, "years_pos": 1, "years": 11}, {"scene": 7, "name": "거래대금 폭증 첫날", "n": 39856, "hit": 0.1644670814933761, "mean": -0.0074856224923828, "years_pos": 1, "years": 11}, {"scene": 11, "name": "변동성 수축 후 볼린저 상단 돌파", "n": 21193, "hit": 0.0564337281177747, "mean": -0.0076711141199601, "years_pos": 0, "years": 11}, {"scene": 6, "name": "시장 급락일 역행 강세", "n": 11238, "hit": 0.1205730557038619, "mean": -0.0085420266561517, "years_pos": 2, "years": 11}, {"scene": 10, "name": "장기 하락 후 첫 120일선 돌파", "n": 12779, "hit": 0.0638547617184443, "mean": -0.0098614322822398, "years_pos": 0, "years": 11}], "grid": [{"up": 0.2, "dn": 0.1, "H": 5, "n_week": 3, "filter": "none", "n": 624, "hit": 0.3108974358974359, "mean": 0.0165046783580591, "year_median": 0.0201263635536031, "years_pos": 7}, {"up": 0.15, "dn": 0.1, "H": 5, "n_week": 5, "filter": "none", "n": 1030, "hit": 0.4194174757281553, "mean": 0.0183096633682916, "year_median": 0.0175519407860426, "years_pos": 8}, {"up": 0.2, "dn": 0.1, "H": 10, "n_week": 3, "filter": "none", "n": 523, "hit": 0.3288718929254302, "mean": 0.0160097288995687, "year_median": 0.017356268783268, "years_pos": 7}, {"up": 0.15, "dn": 0.1, "H": 10, "n_week": 3, "filter": "none", "n": 466, "hit": 0.4399141630901287, "mean": 0.0206606828512198, "year_median": 0.0160531932383266, "years_pos": 6}, {"up": 0.15, "dn": 0.1, "H": 5, "n_week": 3, "filter": "none", "n": 631, "hit": 0.4215530903328051, "mean": 0.0186423621828282, "year_median": 0.0149868361838208, "years_pos": 8}, {"up": 0.07, "dn": 0.04, "H": 10, "n_week": 3, "filter": "none", "n": 322, "hit": 0.4627329192546583, "mean": 0.0080153034208824, "year_median": 0.0137940922194136, "years_pos": 6}, {"up": 0.1, "dn": 0.05, "H": 5, "n_week": 3, "filter": "none", "n": 433, "hit": 0.3672055427251732, "mean": 0.0088495377011607, "year_median": 0.0130494195838325, "years_pos": 7}, {"up": 0.15, "dn": 0.1, "H": 20, "n_week": 10, "filter": "none", "n": 1328, "hit": 0.411144578313253, "mean": 0.0100645259406365, "year_median": 0.0126509616394894, "years_pos": 6}], "eligible": 51, "auc_h": 0.6921676257682629, "period": ["2025-12-01", "2026-12-07"], "hold_month": [{"date": "25.12", "count": 9, "mean": 0.02983333333333334}, {"date": "26.01", "count": 14, "mean": 0.03689221098717667}, {"date": "26.02", "count": 4, "mean": 0.21510086767895878}, {"date": "26.03", "count": 11, "mean": 0.05441259960280089}, {"date": "26.04", "count": 7, "mean": 0.02549056933286762}, {"date": "26.05", "count": 9, "mean": -0.03683333333333333}, {"date": "26.06", "count": 20, "mean": 0.04609336651109012}, {"date": "26.07", "count": 28, "mean": 0.01304708728971538}, {"date": "26.11", "count": 17, "mean": 0.04178881043528487}]};
+const pc=(v,d=2)=>(v>0?'+':'')+(v*100).toFixed(d)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('kpi').innerHTML=[
+['봉인 12개월 거래당',pc(D.hold.mean),'r'],['같은 날 무작위',pc(D.bh.random_mean_of_20),''],['개발 8년 거래당',pc(D.dev.mean),''],
+['적중률(봉인)',(D.hold.hit*100).toFixed(0)+'%',''],['거래 수 개발/봉인',D.dev.n+' / '+D.hold.n,''],['손익비(봉인)',D.hold.pf.toFixed(2),'']
+].map(([a,b,c])=>`<div class="${c}"><b>${b}</b><span>${a}</span></div>`).join('');
+function bars(id,rows,scale){const m=scale||Math.max(...rows.map(r=>Math.abs(r[1])))*1.1;
+document.getElementById(id).innerHTML=rows.map(([l,v,c])=>{const w=Math.abs(v)/m*50;const left=v>=0?50:50-w;
+return `<div class="row ${c||''} ${v<0?'neg':''}"><span>${esc(l)}</span><div class="trk"><div class="bar" style="left:${left}%;width:${w}%"></div></div><span class="v">${pc(v)}</span></div>`}).join('')}
+const B=(b,m)=>[['모델 선택',m,'hl'],['무작위(20회 평균)',b.random_mean_of_20],['장면만(무작위)',b.scene_only_random_mean],['60일 모멘텀 상위',b.momentum60.mean],['유니버스 평균',b.universe_mean.mean]];
+bars('bd',B(D.bd,D.dev.mean),0.04);bars('bh',B(D.bh,D.hold.mean),0.04);
+bars('yr',Object.entries(D.dev.per_year).map(([y,v])=>[y+' ('+D.dev.n_per_year[y]+'건)',v]),0.06);
+bars('mo',D.hold_month.map(r=>[r.date+' ('+r.count+'건)',r.mean]),0.25);
+document.getElementById('st').innerHTML='<thead><tr><th>#</th><th>장면</th><th>건수</th><th>적중률</th><th>거래당</th><th>플러스 연도</th></tr></thead><tbody>'+
+D.scenes.map(s=>`<tr><td>${s.scene}</td><td>${esc(s.name)}</td><td>${s.n.toLocaleString()}</td><td>${(s.hit*100).toFixed(0)}%</td><td class="${s.mean>0.005?'p':''}">${pc(s.mean)}</td><td>${s.years_pos}/${s.years}</td></tr>`).join('')+'</tbody>';
+document.getElementById('gt').innerHTML='<thead><tr><th>목표/손절</th><th>기간</th><th>주당</th><th>필터</th><th>건수</th><th>적중률</th><th>거래당</th><th>연도 중앙값</th><th>플러스 연도</th></tr></thead><tbody>'+
+D.grid.map((g,i)=>`<tr><td style="text-align:left">${i==0?'<b>':''}+${g.up*100}% / −${g.dn*100}%${i==0?' (선택)</b>':''}</td><td>${g.H}일</td><td>${g.n_week}</td><td>${g.filter=='none'?'없음':esc(g.filter)}</td><td>${g.n}</td><td>${(g.hit*100).toFixed(0)}%</td><td>${pc(g.mean)}</td><td>${pc(g.year_median)}</td><td>${g.years_pos}/8</td></tr>`).join('')+'</tbody>';
+const R=['상승','하락','횡보','고변동'];
+document.getElementById('rt').innerHTML='<thead><tr><th>국면</th><th style="text-align:left">개발 건수</th><th>개발 거래당</th><th>봉인 건수</th><th>봉인 거래당</th></tr></thead><tbody>'+
+R.map(k=>{const a=D.rd[k]||{},b=D.rh[k]||{};return `<tr><td style="text-align:left">${k}</td><td>${a.n??0}</td><td>${a.n?pc(a.mean):'-'}</td><td>${b.n??0}</td><td>${b.n?pc(b.mean):'-'}</td></tr>`}).join('')+'</tbody>';
+const L=D.leak;
+const V=[['사전 등록','결과 수집 전 규칙 커밋, 변경 6건 모두 기록','통과'],['봉인 12개월','개발 단계 코드에서 날짜로 잘라 assert, 선택 확정 커밋 뒤 1회 평가','통과'],
+['정답 셔플','셔플 AUC '+L.shuffled_auc.toFixed(3)+' (기준 0.45~0.55)','통과'],['시점 절단 재계산','D 이후 자료를 지우고 피처 재계산, 최대 차이 '+L.pit_max_rel_diff.toExponential(1),'통과'],
+['변동성 단독 대비','모델 AUC '+L.oos_auc.toFixed(3)+' − 변동성 단독 '+L.vol20_only_auc.toFixed(3)+' < 0.15','통과'],['실적 시점','DART 접수일 ≤ 신호일 assert','통과'],
+['독립 재계산','트리플 배리어 별도 코드 5,000건 불일치 0, 거래 기록 재계산 일치','통과'],['수정주가','권리락·분할일 계수 다음금융 기준가와 21/21 일치(로컬 대조)','통과'],
+['기준선·국면','무작위·장면만·모멘텀·유니버스 대비 우위, 국면별 성적 산출','통과']];
+document.getElementById('vt').innerHTML='<thead><tr><th style="text-align:left">항목</th><th style="text-align:left">내용</th><th>결과</th></tr></thead><tbody>'+V.map(v=>`<tr><td style="text-align:left">${v[0]}</td><td style="text-align:left;white-space:normal">${esc(v[1])}</td><td class="p">${v[2]}</td></tr>`).join('')+'</tbody>';
+document.getElementById('up').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+}
+</script>
+</body></html>
