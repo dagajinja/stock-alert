@@ -1,0 +1,1 @@
+{'barrier_checked': 5000, 'barrier_mismatch': 0, 'trades_recalc': {'n': 624, 'mean': 0.016504678358059133, 'hit': 0.3108974358974359}, 'trades_match': True, 'adj_vs_daum': {'checked': 0, 'match': 0, 'detail': [], 'note': '최근 120일 권리락·분할일 계수: 우리(KRX 전일대비) vs 다음금융 기준가'}}
