@@ -874,7 +874,6 @@
    "20261209900485"
   ],
   "news:222800": [
-   "https://news.google.com/rss/articles/CBMiYEFVX3lxTFA4V00xOVJoYVYwUUtZMm9RMWlDWFNmWDRxeWpfNUp6VjlueUtKRklqd3BWQk9ldWkyOVM1LTVub0FRUk5CeUtDdVFBQmlnNXh6U25BZENIcVA5R29oR1laaNIBeEFVX3lxTE1hSGw0b1I1MHJ3VGx",
    "https://news.google.com/rss/articles/CBMibkFVX3lxTFAwaG15Y2NfMDA5dHVNbHptUjJHUVRlR0dVN2FlUXpCRGxUbmo2M3B1TGxGUEVxV0JJV1pTVmlCcmg5aHdoOVVwZzBZZzFha1R5UzhGaEVvV2hYTURRYkNJV21IMi1RTnJETGhwMjVR?oc=5",
    "https://news.google.com/rss/articles/CBMickFVX3lxTFAxQ0xubG91Vm55WG1Bdm1Nb2tRVUd3NFNob2VnRWxvVnAxb2N6N0lVdmRUMVdiQ3hQMmxrR0laZWx4NV9leVlnZk5aeUVTblNUelpPSGxFZ1dKRm5FUjZKUU5Hc09jWDM1OTdEWVo3eGpEUQ?oc=5",
    "https://news.google.com/rss/articles/CBMickFVX3lxTE91bF9ONE9ZaGh3MVhjdk5pTTJ5ZzJlZVI5NENjT19qamE5Q05KM2ZaMUFlWkdlZnVHUW13UXp1ak1MVGh1MDUxYUpIM3pMcEJTLUduNDVoVmpXaU9GX1hZNmxPQzlJdjdiSVc0MnNzajJ4d9IBckF",
@@ -1273,7 +1272,8 @@
    "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9lSFhFUGxwSEI4eUkxNUNIRGFZSXg3ZmdFWlRDX21uZkJMMVpWcWdpemNDSkVzV3ItVDFJb3A3S3RlMWxGSnRRcWU2eVZWUl9PNTN0VWVuZ3pMNGoyWF9mRl8yeGVfZkt1?oc=5",
    "https://news.google.com/rss/articles/CBMibkFVX3lxTFB1RnNfUUtKQ2gzbGNkNFNmYXVPOWJUT3RXUDNtbWpETWpYYzZOd0kzVkUtZW9aU1o4bEpXdkNHNlVvV0lyRklMX2pndFVkY1BxVW1KVXJjR0xlMVJlUThyS2R3ODJ4ZVlHcGJWVFdn?oc=5",
    "https://news.google.com/rss/articles/CBMib0FVX3lxTFBUZ25zM3BDTDc4VTU4SU8yYjJIbGxkSVJJSTlZYzJteS1iYUYwTFNOR3VOYTMwcC1lUXFDUVlMN01BbTU1RVBPUDJrVUFRLW1INjR2Q0lRcm9WUXcySGhSTFNjUnY2Rk94R05MZmhwWdIBc0FVX3l",
-   "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBKek0xRmZHQkVwSWoyT3BmWXZJRzNCVnFmNW50bkNxR2pOTk5TMHhDZl9zMDg2am5EYzZ1eU1jOWZhSkhzN3RHdHNlS1oxcno3TW9kNTRYelhUenB6ZnBvME5SUEo1MHM?oc=5"
+   "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBKek0xRmZHQkVwSWoyT3BmWXZJRzNCVnFmNW50bkNxR2pOTk5TMHhDZl9zMDg2am5EYzZ1eU1jOWZhSkhzN3RHdHNlS1oxcno3TW9kNTRYelhUenB6ZnBvME5SUEo1MHM?oc=5",
+   "https://news.google.com/rss/articles/CBMiaEFVX3lxTE55bm5hTU1xLVFCcGpiTG8wSzdfOTVZck1BNTRJYUFkQzVZWTNoUkdPZXVtUk5RSHk2NmZGdWc2MzZ3cXQyOTFmbEd1VkhLWnNnZ2NkS3NkQVhKN0w3WS02bWpkSGJsMU14?oc=5"
   ],
   "news:458870": [
    "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80N2M2OWE4ZUE0Tko4b2JhSkdJaHFFemlZQWI0Y04xQWV2TTB4Z0NXdnozMlhMeklnVVJOWk9FS2s1YVczQUctZFNTY3JsSmRDdnJadnAxNV8yNFXSAVtBVV95cUxPNDdjNjlhOGVBNE5KOG9iYUp",
@@ -4694,7 +4694,8 @@
    "https://news.google.com/rss/articles/CBMib0FVX3lxTFAweGs0UWd2Um9rM041eEtVbmZzQUJhbktDTm9FQzF6elpvM2NweTYxQWVzOWtkM25Vc0ktU1QyQ1VPR2k1WEVwZVJIamNkb2lsc2xldDAxZXJfeXRmUXFUZVRVM1lPR25EUTlwRGhyZw?oc=5",
    "https://news.google.com/rss/articles/CBMiaEFVX3lxTE04Njd1TDNCR2xBQlBRb1B1cENrazF6WU1PUGpjdnFadVFvLW9oX0VLSGV6THJSSXpzSHdvVVdCSnJmbFlMN2tNN0NuR3dKRzR4bVQ1V0FSdE9Mb2ZXQUlxYkY5TkFXZ0No0gFsQVVfeXFMTUF2eGF",
    "https://news.google.com/rss/articles/CBMibkFVX3lxTE1qX3c1TWtWOThuSllFbDN5YlU1M09heENvbmt6dWVSWk5wZW9fSzdqN0tMME9iSEw5YXF1NHI5U1E5UktWN1V2WjY0TEFUN0RpYkxiS3hNMkVESzdzWjVXSWN5NmZWY3c1MzU5TG1n?oc=5",
-   "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1Fc1Q2RnJSRHozalltOHo4Rm9EaTBKX1dwTnl4NWVzYkxUYVBwclVJd1JMbzBOU1dWWkhmZERKdkpUay1fQVVReTdnRWtYcjQxYVpRN1ZB?oc=5"
+   "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1Fc1Q2RnJSRHozalltOHo4Rm9EaTBKX1dwTnl4NWVzYkxUYVBwclVJd1JMbzBOU1dWWkhmZERKdkpUay1fQVVReTdnRWtYcjQxYVpRN1ZB?oc=5",
+   "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1EakRncHNIZjI1Y2dMZlhyaHZRVzdSWHZVRjVQSUZpVWpMVzQyekVDWG11YkY0aVJuakM1dVVPYkdCWTNpRjFiVzlTSjNpZFFxRkhBbmE1ZlFsYnBOZk5VY3I5eEF3bXNW0gFuQVVfeXFMTjRJVFZ"
   ],
   "title:058470": [
    "반도체테스트소켓수요급증리노공업isc티에스이성장기대",
@@ -4766,7 +4767,8 @@
    "엘리스내년1분기수도권dc증설2분기호남권신규dc서비스",
    "박정국엘리스그룹cto2026클라우드데이터진흥주간과기정통부장관표창수상",
    "엘리스내년상반기수도권호남데이터센터연이어확대gpu공급늘린다",
-   "엘리스그룹김재원대표가10년간모은돈에차입까지더해gpu를대거사들인목적사업은무엇일까요"
+   "엘리스그룹김재원대표가10년간모은돈에차입까지더해gpu를대거사들인목적사업은무엇일까요",
+   "엘리스vs디앤디파마텍vs삼성전자우vs동원파츠공략법은"
   ],
   "dart:0158S0": [
    "20261202900118",
