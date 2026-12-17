@@ -116,23 +116,36 @@ def market_ok(o, f):
     if f == "breadth50": return o["breadth"] >= 0.5
 
 
-def select_signals(o, n_week, f, h, qinfo):
-    """날마다: 시장 필터 통과 + 확률 ≥ 임계값 → 확률 상위 ceil(n/2)개, 최근 H거래일 안에 고른 종목은 건너뜀"""
+def rolling_thresholds(o, n_week, window=60):
+    """PREREG_CHANGES 6: 날마다 직전 60거래일 후보 확률 분포에서 주당 n_week개가 나오는 분위수(오늘 값 미포함)"""
+    days = np.sort(o["di"].unique())
+    thr = {}
+    by = {d: g["p"].values for d, g in o.groupby("di")}
+    for i, d in enumerate(days):
+        past = [by[x] for x in days[max(0, i - window):i] if d - x <= window * 1.5]
+        if i < 20 or not past: continue
+        ps = np.concatenate(past)
+        ndays = len(past)
+        frac = min(1.0, n_week * (ndays / 5) / max(len(ps), 1))
+        thr[d] = float(np.quantile(ps, 1 - frac))
+    return thr
+
+
+def select_signals(o, n_week, f, h, qinfo=None, thr=None):
+    """날마다: 시장 필터 통과 + 확률 ≥ 그날 임계값 → 확률 상위 ceil(n/2)개, 최근 H거래일 안에 고른 종목은 건너뜀.
+    임계값은 시장 필터 전 전체 후보 확률로 만든다(필터 때문에 분포가 바뀌지 않게)."""
+    if thr is None: thr = rolling_thresholds(o, n_week)
     o = o[market_ok(o, f)]
-    keep = []
-    for Y, g in o.groupby("fold"):
-        qi = qinfo.get(int(Y)) or qinfo.get(str(int(Y)))
-        if not qi: continue
-        thr = threshold_for(qi, n_week)
-        g = g[g["p"] >= thr].sort_values(["di", "p"], ascending=[True, False])
-        last = {}
-        kday = math.ceil(n_week / 2)
-        for di, gd in g.groupby("di", sort=True):
-            took = 0
-            for i, r in gd.iterrows():
-                if took >= kday: break
-                if r.code in last and di - last[r.code] <= h: continue
-                keep.append(i); last[r.code] = di; took += 1
+    o = o[o["di"].map(thr).notna()]
+    o = o[o["p"] >= o["di"].map(thr)].sort_values(["di", "p"], ascending=[True, False])
+    keep, last = [], {}
+    kday = math.ceil(n_week / 2)
+    for di, gd in o.groupby("di", sort=True):
+        took = 0
+        for i, code in zip(gd.index, gd["code"].values):
+            if took >= kday: break
+            if code in last and di - last[code] <= h: continue
+            keep.append(i); last[code] = di; took += 1
     return o.loc[keep]
 
 
@@ -235,8 +248,9 @@ def cmd_select():
             assert os.environ.get("DEBUG_PARTIAL"), f"oos_{k} 없음"; continue
         o = pd.read_parquet(f"work/oos_{k}.parquet"); qi = json.load(open(f"work/oosq_{k}.json"))
         for n in NS:
+            thr = rolling_thresholds(o, n)
             for f in FILTERS:
-                s = select_signals(o, n, f, h, qi)
+                s = select_signals(o, n, f, h, thr=thr)
                 st = stats(s)
                 # PREREG §6: 개발 8개 연도 "모두" 30건 이상(거래 0건인 해도 탈락), 5개 연도 이상 플러스 (PREREG_CHANGES 5)
                 npy = st.get("n_per_year", {})
@@ -246,7 +260,12 @@ def cmd_select():
                              "n_per_year": json.dumps(st.get("n_per_year", {})), "per_year": json.dumps(st.get("per_year", {}))})
     G = pd.DataFrame(grid); G.to_csv("results/grid.csv", index=False, encoding="utf-8-sig")
     E = G[G.eligible].sort_values(["year_median", "n"], ascending=False)
-    best = (E if len(E) else G.sort_values(["year_median", "n"], ascending=False)).iloc[0].to_dict()
+    if len(E) == 0:
+        res = {"selected": None, "conclusion": "선택 기준을 통과한 설정 없음 → 실전 신호 없음(봉인 구간 열지 않음)",
+               "prereg_sha256": hashlib.sha256(open("PREREG.md", "rb").read()).hexdigest()}
+        json.dump(res, open("results/selection.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print(res); return
+    best = E.iloc[0].to_dict()
     k, n, f = int(best["k"]), int(best["n_week"]), best["filter"]; h = COMBOS[k][2]
     o = pd.read_parquet(f"work/oos_{k}.parquet"); qi = json.load(open(f"work/oosq_{k}.json"))
     sel = select_signals(o, n, f, h, qi); sel.to_csv("results/dev_trades.csv", encoding="utf-8-sig")
@@ -303,7 +322,13 @@ def cmd_holdout():
     complete = c["di"] <= len(cal) - 1 - h - 1       # 정답 창이 끝난 신호만
     c = c[(c.y >= 0) & complete]
     c["p"] = m.predict(c[fc].astype(np.float32)); c["fold"] = 9999
-    s = select_signals(c, n, f, h, {9999: {"q": q, "weeks": weeks, "n": nv}})
+    # 임계값 이력: 봉인 직전 60거래일 후보도 같은 모델로 점수 매겨 붙인다(정답은 쓰지 않음)
+    hi = np.searchsorted(cal, HOLD)
+    pre = df[df["cand"] & (df["di"] >= hi - 70) & (df["di"] < hi)].copy()
+    pre["p"] = m.predict(pre[fc].astype(np.float32))
+    allp = pd.concat([pre[["di", "p"]], c[["di", "p"]]])
+    thr = rolling_thresholds(allp, n)
+    s = select_signals(c, n, f, h, thr=thr)
     s[["code", "date", "ret", "y", "days", "p"]].to_csv("results/holdout_trades.csv", encoding="utf-8-sig")
     res = {"selected": sel, "period": [str(c.date.min().date()), str(c.date.max().date())],
            "holdout": stats(s), "auc": float(roc_auc_score(c.y, c.p)), "baselines": baselines(df, cal, s, k),
