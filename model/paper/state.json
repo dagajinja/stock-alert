@@ -5,6 +5,6 @@
  "equity": [],
  "log": [],
  "last_run": "2026-12-18",
- "acct_error": "KeyError: 'op_yoy'",
+ "acct_error": null,
  "last_data": "2026-12-17 00:00:00"
 }

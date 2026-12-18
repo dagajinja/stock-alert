@@ -1,123 +1,20 @@
 {
- "kospi_20150105": {
-  "status": 403,
-  "sec": 0.25,
-  "len": 430,
-  "head": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;data&#45;dbg&"
+ "at": "2026-12-18 12:03",
+ "pip": 0,
+ "code": 0,
+ "stdout_tail": [
+  "원자료 1106769 2923 종목 2025-04-29 00:00:00 2026-12-17 00:00:00",
+  "피처",
+  "유니버스 행 206709",
+  "💼 가상 2억 계좌(연 19% 방식) 12/17 종가 기준 평가 2.000억(+0.0%) · 종목 0개 0만 · KODEX 200 0만 · 현금 20,000만",
+  "운용 시작(규칙: model/STRATEGY19.md) — 코스피 60일선 아래: 남는 돈 현금 · 오늘 종목 매수 신호 없음"
+ ],
+ "stderr_tail": [],
+ "cache": {
+  "dart_corp.parquet": 2647080,
+  "dart_fin.parquet": 14229831,
+  "krx_live.parquet": 36498757
  },
- "kospi_20240105": {
-  "status": 403,
-  "sec": 0.04,
-  "len": 430,
-  "head": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;data&#45;dbg&"
- },
- "idx_20150105": {
-  "status": 403,
-  "sec": 0.03,
-  "len": 430,
-  "head": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;data&#45;dbg&"
- },
- "idx_20240105": {
-  "status": 403,
-  "sec": 0.04,
-  "len": 430,
-  "head": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>\n \nYou don't have permission to access \"http&#58;&#47;&#47;data&#45;dbg&"
- },
- "dart_corp": {
-  "status": 200,
-  "len": 3647507,
-  "sec": 32.5,
-  "head": "PK\u0003\u0004\u0014\u0000\b\u0000\b\u0000÷Aúÿ\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\f\u0000\u0000\u0000CORPCODE.xmlÜ½[w\u0013Wº.|¿Å\u001cëâ\u001bÝc\u0004¯:ê0>öÚ£,\u0015VÅ:}\fñºÙ"
- },
- "dart_multi": {
-  "status": "000",
-  "msg": "정상",
-  "n": 26,
-  "sample": [
-   [
-    "유동자산",
-    "CFS",
-    "BS",
-    "126,587,169,000,000",
-    "20160516003174"
-   ],
-   [
-    "비유동자산",
-    "CFS",
-    "BS",
-    "114,652,620,000,000",
-    "20160516003174"
-   ],
-   [
-    "자산총계",
-    "CFS",
-    "BS",
-    "241,239,789,000,000",
-    "20160516003174"
-   ],
-   [
-    "유동부채",
-    "CFS",
-    "BS",
-    "49,049,500,000,000",
-    "20160516003174"
-   ],
-   [
-    "비유동부채",
-    "CFS",
-    "BS",
-    "13,864,103,000,000",
-    "20160516003174"
-   ],
-   [
-    "부채총계",
-    "CFS",
-    "BS",
-    "62,913,603,000,000",
-    "20160516003174"
-   ],
-   [
-    "이익잉여금",
-    "CFS",
-    "BS",
-    "183,218,614,000,000",
-    "20160516003174"
-   ],
-   [
-    "자본총계",
-    "CFS",
-    "BS",
-    "178,326,186,000,000",
-    "20160516003174"
-   ],
-   [
-    "매출액",
-    "CFS",
-    "IS",
-    "49,782,252,000,000",
-    "20160516003174"
-   ],
-   [
-    "영업이익",
-    "CFS",
-    "IS",
-    "6,675,812,000,000",
-    "20160516003174"
-   ],
-   [
-    "법인세차감전 순이익",
-    "CFS",
-    "IS",
-    "7,122,485,000,000",
-    "20160516003174"
-   ],
-   [
-    "당기순이익(손실)",
-    "CFS",
-    "IS",
-    "5,252,803,000,000",
-    "20160516003174"
-   ]
-  ]
- }
+ "acct_error": null,
+ "acct19_exists": true
 }
