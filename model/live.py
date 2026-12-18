@@ -192,6 +192,8 @@ def main():
         last = st.get("last_data")
         try:
             update_cache(today)          # 새 실행이면 캐시가 비어 있을 수 있다
+            if not os.path.exists(f"{CACHE}/dart_fin.parquet"):   # 실적 캐시도(없으면 op_yoy 등 실적 피처가 빠진다)
+                os.system("git fetch -q --depth 1 origin model-data && git show FETCH_HEAD:data/dart_fin.parquet > %s/dart_fin.parquet && git show FETCH_HEAD:data/dart_corp.parquet > %s/dart_corp.parquet" % (CACHE, CACHE))
             df = panel.build()
             lines = strategy19.run(df.copy(), pd.Timestamp(last))
             st["acct_error"] = None
