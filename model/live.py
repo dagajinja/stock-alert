@@ -47,6 +47,27 @@ def krx_day(url, ds):
     return None
 
 
+def ensure_dart():
+    """실적 캐시(dart_fin·dart_corp)가 없거나 비어 있으면 model-data 브랜치에서 가져온다. 실패하면 이유를 담아 멈춘다
+    (2026-12-18: 캐시 없이 계산이 진행돼 실적 피처(op_yoy 등)가 빠지고 KeyError로 끝난 일이 있었다)."""
+    need = [f for f in ("dart_fin.parquet", "dart_corp.parquet") if not (os.path.exists(f"{CACHE}/{f}") and os.path.getsize(f"{CACHE}/{f}") > 0)]
+    if not need: return
+    import subprocess
+    err = ""
+    for _ in range(3):
+        r = subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "model-data"], capture_output=True, text=True)
+        err = r.stderr[-300:]
+        if r.returncode == 0:
+            for f in need:
+                g = subprocess.run(["git", "show", f"FETCH_HEAD:data/{f}"], capture_output=True)
+                if g.returncode == 0 and g.stdout: open(f"{CACHE}/{f}", "wb").write(g.stdout)
+                else: err = g.stderr.decode(errors="ignore")[-300:]
+            need = [f for f in need if not (os.path.exists(f"{CACHE}/{f}") and os.path.getsize(f"{CACHE}/{f}") > 0)]
+            if not need: return
+        time.sleep(10)
+    raise RuntimeError(f"DART 실적 캐시 준비 실패({', '.join(need)}): {err.strip()}")
+
+
 def prev_weekday(today):
     d = today - dt.timedelta(days=1)
     while d.weekday() >= 5: d -= dt.timedelta(days=1)
@@ -192,8 +213,7 @@ def main():
         last = st.get("last_data")
         try:
             update_cache(today)          # 새 실행이면 캐시가 비어 있을 수 있다
-            if not os.path.exists(f"{CACHE}/dart_fin.parquet"):   # 실적 캐시도(없으면 op_yoy 등 실적 피처가 빠진다)
-                os.system("git fetch -q --depth 1 origin model-data && git show FETCH_HEAD:data/dart_fin.parquet > %s/dart_fin.parquet && git show FETCH_HEAD:data/dart_corp.parquet > %s/dart_corp.parquet" % (CACHE, CACHE))
+            ensure_dart()                # 실적 캐시도(없으면 op_yoy 등 실적 피처가 빠진다)
             df = panel.build()
             lines = strategy19.run(df.copy(), pd.Timestamp(last))
             st["acct_error"] = None
@@ -213,8 +233,7 @@ def main():
         print(why, "— 휴장으로 보고 진행")
     if pd.Timestamp(last) < pd.Timestamp(today) - pd.Timedelta(days=6):
         print("KRX 자료가 너무 오래됨", last); sys.exit(2)
-    if not os.path.exists(f"{CACHE}/dart_fin.parquet"):      # 첫날만: 과거 실적은 model-data에서 바로
-        os.system("git fetch -q --depth 1 origin model-data && git show FETCH_HEAD:data/dart_fin.parquet > %s/dart_fin.parquet && git show FETCH_HEAD:data/dart_corp.parquet > %s/dart_corp.parquet" % (CACHE, CACHE))
+    ensure_dart()                                             # 첫날만: 과거 실적은 model-data에서 바로
     df = panel.build()
     if st["started"] is None: st["started"] = str(today)
     settle(st, df)
@@ -307,7 +326,7 @@ def preview():
     p = f"{CACHE}/krx_live.parquet"
     if not os.path.exists(p) or not os.path.exists(f"{CACHE}/dart_fin.parquet"):   # 첫 실행: 캐시부터 만든다
         update_cache(today)
-        os.system("git fetch -q --depth 1 origin model-data && git show FETCH_HEAD:data/dart_fin.parquet > %s/dart_fin.parquet && git show FETCH_HEAD:data/dart_corp.parquet > %s/dart_corp.parquet" % (CACHE, CACHE))
+        ensure_dart()
     k = pd.read_parquet(p); k["date"] = k["date"].astype(str)
     if (k["date"] == today.strftime("%Y%m%d")).any(): return
     last = k[k["date"] == k["date"].max()].set_index("code")
