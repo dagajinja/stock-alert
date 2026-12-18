@@ -185,7 +185,21 @@ def main():
     hold = json.load(open("results/holdout.json", encoding="utf-8")) if os.path.exists("results/holdout.json") else {}
     dev = {**meta["selected"], "hit": json.load(open("results/selection.json", encoding="utf-8"))["dev"]["hit"]}
     st = load_state()
-    if st.get("last_run") == str(today): print("오늘 이미 실행"); return
+    if st.get("last_run") == str(today):
+        if not st.get("acct_error"): print("오늘 이미 실행"); return
+        # 모의 운용은 끝났지만 '가상 2억 계좌'만 오류로 빠진 날: 계좌만 다시 계산(2026-12-18 추가)
+        import strategy19, traceback
+        last = st.get("last_data")
+        try:
+            df = panel.build()
+            lines = strategy19.run(df.copy(), pd.Timestamp(last))
+            st["acct_error"] = None
+            if lines: tg("\n".join(lines))
+        except Exception as e:
+            traceback.print_exc(); st["acct_error"] = f"{type(e).__name__}: {e}"[:300]
+        json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        if st["acct_error"]: print("가상 2억 계좌 계산 오류:", st["acct_error"]); sys.exit(3)
+        return
     last = update_cache(today)
     want = prev_weekday(today)
     if pd.Timestamp(last) < pd.Timestamp(want):
@@ -203,9 +217,12 @@ def main():
     settle(st, df)
     try:
         import strategy19
-        acct_lines = strategy19.run(df.copy(), pd.Timestamp(last))
+        acct_lines = strategy19.run(df.copy(), pd.Timestamp(last)); st["acct_error"] = None
     except Exception as e:
-        acct_lines = [f"가상 2억 계좌 계산 오류: {e}"]
+        import traceback; traceback.print_exc()
+        st["acct_error"] = f"{type(e).__name__}: {e}"[:300]
+        acct_lines = [f"가상 2억 계좌 계산 오류: {e} (10분 뒤 계좌만 다시 계산)"]
+    st["last_data"] = str(last)
     weeks = (today - dt.date.fromisoformat(st["started"])).days / 7
     reason = check_stop(st, dev) if st["status"] == "running" else None
     msg = []

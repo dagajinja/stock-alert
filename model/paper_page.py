@@ -136,7 +136,7 @@ def render():
     try: rs = json.load(open(os.path.join(HERE, "paper", "run_status.json"), encoding="utf-8"))
     except Exception: rs = {}
     if rs and not rs.get("ok") and rs.get("date") == str(now.date()):
-        h.append(f"<p class='mut'>⚠ 오늘 아침 계산 미완료({E(rs.get('last_try',''))}, {rs.get('tries',0)}회 시도): {E(rs.get('message',''))}. 11:30까지 10분마다 다시 시도합니다.</p>")
+        h.append(f"<p class='mut'>⚠ 오늘 아침 계산 미완료({E(rs.get('last_try',''))}, {rs.get('tries',0)}회 시도): {E(rs.get('message',''))}. 12:00까지 10분마다 다시 시도합니다.</p>")
     h.append("<h3>자동 중단까지 남은 여유</h3><div class='bars'>"
              f"<div class='row'><span>누적 손익 (기준 −8%)</span><div class='trk'><div class='bar' style='left:{50 if cum>=0 else 50-min(50,-cum/0.16*100)}%;width:{min(50,abs(cum)/0.16*100)}%'></div></div><span class='v'>{cum*100:+.1f}%</span></div>"
              f"<div class='row'><span>고점 대비 (기준 −15%)</span><div class='trk'><div class='bar' style='left:{50-min(50,-dd/0.30*100)}%;width:{min(50,-dd/0.30*100)}%'></div></div><span class='v'>{dd*100:+.1f}%</span></div>"

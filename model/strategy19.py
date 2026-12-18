@@ -20,10 +20,18 @@ def load():
 
 
 def etf_days():
+    """KODEX 200 최근 10일 (시가, 종가). 다음금융 실패 시 3번 재시도, 그래도 안 되면 빈 값
+    → 그날은 ETF 매매·평가만 건너뛰고 나머지 계좌 계산은 진행(2026-12-18 수정)."""
+    import time
     H = {"Referer": "https://finance.daum.net/", "User-Agent": "Mozilla/5.0"}
-    d = requests.get(f"https://finance.daum.net/api/quote/A{ETF}/days?symbolCode=A{ETF}&page=1&perPage=10&pagination=true",
-                     headers=H, timeout=20).json()["data"]
-    return {x["date"][:10].replace("-", ""): (x["openingPrice"], x["tradePrice"]) for x in d}
+    for i in range(3):
+        try:
+            d = requests.get(f"https://finance.daum.net/api/quote/A{ETF}/days?symbolCode=A{ETF}&page=1&perPage=10&pagination=true",
+                             headers=H, timeout=20).json()["data"]
+            return {x["date"][:10].replace("-", ""): (x["openingPrice"], x["tradePrice"]) for x in d}
+        except Exception as e:
+            print("KODEX 200 시세 실패", e); time.sleep(3 * (i + 1))
+    return {}
 
 
 def run(df, last_date):
@@ -36,6 +44,7 @@ def run(df, last_date):
     raw_open = lambda r: float(r["aopen"] * r["raw_close"] / r["aclose"])
     etf = etf_days()
     etf_close = etf.get(lds, (None, None))[1]
+    if not etf: msg.append("KODEX 200 시세를 받지 못해 오늘은 ETF 매매·평가를 건너뜀")
     first = st["started"] is None
     if first: st["started"] = lds
 
