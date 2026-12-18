@@ -1,8 +1,8 @@
 {
  "date": "2026-12-18",
- "ok": true,
+ "ok": false,
  "tries": 1,
- "last_try": "2026-12-18 10:59",
- "code": 0,
- "message": "정상 완료"
+ "last_try": "2026-12-18 11:41",
+ "code": 3,
+ "message": "KeyError: 'op_yoy'"
 }

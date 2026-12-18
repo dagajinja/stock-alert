@@ -5,6 +5,6 @@
  "equity": [],
  "log": [],
  "last_run": "2026-12-18",
- "acct_error": "12/18 첫 실행에서 가상 2억 계좌 계산 오류(원인 미기록) — 계좌만 다시 계산",
+ "acct_error": "KeyError: 'op_yoy'",
  "last_data": "2026-12-17 00:00:00"
 }
