@@ -133,6 +133,10 @@ def render():
     if sk:
         h.append(f"<p class='mut'>미체결 {len(sk)}건(상한가 근처 시가): " + ", ".join(E(t['name']) for t in sk[-10:]) + "</p>")
     hit = sum(x > 0 for x in r) / len(r) if r else None
+    try: rs = json.load(open(os.path.join(HERE, "paper", "run_status.json"), encoding="utf-8"))
+    except Exception: rs = {}
+    if rs and not rs.get("ok") and rs.get("date") == str(now.date()):
+        h.append(f"<p class='mut'>⚠ 오늘 아침 계산 미완료({E(rs.get('last_try',''))}, {rs.get('tries',0)}회 시도): {E(rs.get('message',''))}. 11:30까지 10분마다 다시 시도합니다.</p>")
     h.append("<h3>자동 중단까지 남은 여유</h3><div class='bars'>"
              f"<div class='row'><span>누적 손익 (기준 −8%)</span><div class='trk'><div class='bar' style='left:{50 if cum>=0 else 50-min(50,-cum/0.16*100)}%;width:{min(50,abs(cum)/0.16*100)}%'></div></div><span class='v'>{cum*100:+.1f}%</span></div>"
              f"<div class='row'><span>고점 대비 (기준 −15%)</span><div class='trk'><div class='bar' style='left:{50-min(50,-dd/0.30*100)}%;width:{min(50,-dd/0.30*100)}%'></div></div><span class='v'>{dd*100:+.1f}%</span></div>"
@@ -158,8 +162,12 @@ def main():
     except Exception: lr = None
     try: age = (now - dt.datetime.strptime(hb, "%Y-%m-%d %H:%M").replace(tzinfo=KST)).total_seconds() / 3600
     except Exception: age = 99
+    try: rs = json.load(open(os.path.join(HERE, "paper", "run_status.json"), encoding="utf-8"))
+    except Exception: rs = {}
     print(json.dumps({"heartbeat": hb, "heartbeat_age_h": round(age, 1), "relay_ok": age < 3,
-                      "paper_ran_today": lr == str(now.date()), "weekday": now.weekday() < 5}, ensure_ascii=False))
+                      "paper_ran_today": lr == str(now.date()), "weekday": now.weekday() < 5,
+                      "paper_last_try": rs.get("last_try"), "paper_tries": rs.get("tries"),
+                      "paper_message": rs.get("message")}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -49,23 +49,51 @@ def relay():
     return False
 
 
+MORNING = {'next': 0, 'tries': 0, 'day': None, 'alerted': None}
+PAPER_STATUS = 'model/paper/run_status.json'
+
+
 def morning_model(t):
-    """평일 08:10~08:55 하루 한 번: 예측모델 12주 모의 운용(model/live.py). 실패해도 감시는 계속."""
-    hm = t.hour * 100 + t.minute
-    if t.weekday() >= 5 or not (810 <= hm <= 855): return
+    """평일 08:10~11:30 하루 한 번 성공할 때까지: 예측모델 12주 모의 운용(model/live.py). 실패해도 감시는 계속.
+    2026-12-18 수정: 12/18 아침 08:10~08:55 창 안에서 매번 실패해 첫 실행이 통째로 빠졌다.
+    → 창을 11:30까지 넓히고 10분 간격으로 재시도, 매 시도 결과를 model/paper/run_status.json에 남겨 커밋,
+      마지막(11:10 이후) 시도는 PAPER_FINAL=1(직전 평일 자료가 비어 있으면 휴장으로 보고 진행),
+      그래도 실패하면 텔레그램으로 한 번 알린다."""
+    hm = t.hour * 100 + t.minute; today = str(t.date())
+    if t.weekday() >= 5 or not (810 <= hm <= 1130): return
     try:
-        st = json.load(open('model/paper/state.json', encoding='utf-8'))
-        if st.get('last_run') == str(t.date()): return
+        if json.load(open('model/paper/state.json', encoding='utf-8')).get('last_run') == today: return
     except Exception: pass
+    if MORNING['day'] != today: MORNING.update(day=today, tries=0, next=0)
+    if time.time() < MORNING['next']: return
+    MORNING['tries'] += 1; MORNING['next'] = time.time() + 600
+    final = hm >= 1110
     git('pull', '--rebase', '-q')
-    r = subprocess.run(['python', 'model/live.py'], capture_output=True, text=True, timeout=2400)
-    print(r.stdout[-3000:], r.stderr[-2000:])
+    t0 = time.time()
+    try:
+        r = subprocess.run(['python', 'model/live.py'], capture_output=True, text=True, timeout=1200,
+                           env={**os.environ, 'PAPER_FINAL': '1' if final else '0', 'PYTHONUNBUFFERED': '1'})
+        code, out, err = r.returncode, r.stdout, r.stderr
+    except subprocess.TimeoutExpired as e:
+        code, out, err = -9, str(e.stdout or '')[-2000:], '시간 초과(20분)'
+    print('모의 운용 시도', MORNING['tries'], code, f'{time.time()-t0:.0f}s', out[-3000:], err[-2000:])
+    ok = False
+    try: ok = json.load(open('model/paper/state.json', encoding='utf-8')).get('last_run') == today
+    except Exception: pass
+    lines = [x for x in (out + '\n' + err).splitlines() if x.strip() and 'Warning' not in x and 'for c in s.columns' not in x and 'df["nscene"]' not in x]
+    msg = '정상 완료' if ok else ((lines[-1][:300] if lines else f'종료 코드 {code}'))
+    os.makedirs('model/paper', exist_ok=True)
+    json.dump({'date': today, 'ok': ok, 'tries': MORNING['tries'], 'last_try': t.strftime('%Y-%m-%d %H:%M'),
+               'code': code, 'message': msg}, open(PAPER_STATUS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    if not ok and (final or hm >= 1120) and MORNING['alerted'] != today:
+        MORNING['alerted'] = today
+        try: price_alert.tg(f"⚠️ 예측모델 모의 운용 {t:%m/%d} 실행 실패({MORNING['tries']}회 시도)\n원인: {msg}\n내일 아침 다시 시도합니다.")
+        except Exception as e: print('텔레그램 오류', e)
     if git('status', '--porcelain', 'model/paper').stdout.strip():
-        git('add', 'model/paper'); git('commit', '-qm', f'예측모델 모의 운용 {t:%m/%d}')
+        git('add', 'model/paper'); git('commit', '-qm', f"예측모델 모의 운용 {t:%m/%d %H:%M} {'완료' if ok else '재시도 대기'}")
         for _ in range(3):
             if git('pull', '--rebase', '-q').returncode == 0 and git('push', '-q').returncode == 0: break
             time.sleep(5)
-
 
 DART_DONE = {}
 

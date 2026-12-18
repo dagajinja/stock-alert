@@ -27,6 +27,32 @@ def tg(msg):
         except Exception as e: print("텔레그램 실패", e)
 
 
+KRX_FAIL = []      # 이번 실행에서 받지 못한 (날짜 시장) — 상태 파일에 남긴다
+
+
+def krx_day(url, ds):
+    """KRX 하루치. GET(타임아웃 90초) 실패 시 POST로 한 번 더(market_flow.py와 같은 방식).
+    한 날짜 실패가 전체 실행을 멈추지 않도록 예외 대신 None을 돌려준다(2026-12-18 수정)."""
+    for i in range(3):
+        for method in ("GET", "POST"):
+            try:
+                r = (collect_krx.S.get(url, params={"basDd": ds}, timeout=90) if method == "GET"
+                     else collect_krx.S.post(url, json={"basDd": ds}, timeout=90))
+                if r.status_code == 200:
+                    return r.json().get("OutBlock_1") or []
+                print(ds, method, r.status_code, r.text[:150], flush=True)
+            except Exception as e:
+                print(ds, method, "예외", str(e)[:150], flush=True)
+        time.sleep(5 * (i + 1))
+    return None
+
+
+def prev_weekday(today):
+    d = today - dt.timedelta(days=1)
+    while d.weekday() >= 5: d -= dt.timedelta(days=1)
+    return d
+
+
 def update_cache(today):
     """최근 400일 KRX 원자료를 유지. 처음이면 model-data 브랜치 연간 파일에서 가져오고, 빈 날만 API로 채운다."""
     p = f"{CACHE}/krx_live.parquet"
@@ -42,7 +68,9 @@ def update_cache(today):
         ds = d.strftime("%Y%m%d")
         if d.weekday() < 5 and ds not in have:
             for mkt, url in collect_krx.EPS:
-                for r in collect_krx.get(url, ds):
+                rows = krx_day(url, ds)
+                if rows is None: KRX_FAIL.append(f"{ds} {mkt}"); continue      # 이날만 건너뛰고 다음 시도에서 다시 받는다
+                for r in rows:
                     n = collect_krx.num
                     new.append({"date": ds, "code": str(r.get("ISU_CD", "")).strip(), "name": r.get("ISU_NM"), "market": mkt,
                                 "sect": r.get("SECT_TP_NM"), "open": n(r.get("TDD_OPNPRC")), "high": n(r.get("TDD_HGPRC")),
@@ -159,8 +187,15 @@ def main():
     st = load_state()
     if st.get("last_run") == str(today): print("오늘 이미 실행"); return
     last = update_cache(today)
-    if pd.Timestamp(last) < pd.Timestamp(today) - pd.Timedelta(days=4):
-        print("KRX 어제 자료 아직 없음", last); return
+    want = prev_weekday(today)
+    if pd.Timestamp(last) < pd.Timestamp(want):
+        # 직전 평일 자료가 없다: KRX 지연·오류면 기다렸다 다시(종료 코드 2), 마감(FINAL) 뒤에는 휴장으로 보고 진행
+        why = f"KRX {want:%m/%d} 자료 없음(마지막 {last}" + (f", 실패 {', '.join(KRX_FAIL)}" if KRX_FAIL else "") + ")"
+        if os.environ.get("PAPER_FINAL") != "1" or KRX_FAIL:
+            print(why); sys.exit(2)
+        print(why, "— 휴장으로 보고 진행")
+    if pd.Timestamp(last) < pd.Timestamp(today) - pd.Timedelta(days=6):
+        print("KRX 자료가 너무 오래됨", last); sys.exit(2)
     if not os.path.exists(f"{CACHE}/dart_fin.parquet"):      # 첫날만: 과거 실적은 model-data에서 바로
         os.system("git fetch -q --depth 1 origin model-data && git show FETCH_HEAD:data/dart_fin.parquet > %s/dart_fin.parquet && git show FETCH_HEAD:data/dart_corp.parquet > %s/dart_corp.parquet" % (CACHE, CACHE))
     df = panel.build()
@@ -203,7 +238,8 @@ def main():
             if dropped:
                 msg.append("어젯밤 예비 신호였으나 확정에서 빠짐(KRX 자료 기준 확률 미달 등): " + ", ".join(dropped) + " — 진입하지 마세요.")
         if lines:
-            msg.insert(0, f"📈 예측모델 신호 {today:%m/%d}{tag} ({int(weeks)+1}/{WEEKS}주차)\n오늘 시가 진입 · 목표 +{sel['up']*100:.0f}% / 손절 −{sel['dn']*100:.0f}% / 최대 {sel['H']}거래일\n" + "\n".join(lines))
+            late = "\n(확정이 장 시작 뒤에 늦게 나옴 — 가상 진입은 규칙대로 오늘 시가 기준)" if now.hour * 100 + now.minute >= 900 else ""
+            msg.insert(0, f"📈 예측모델 신호 {today:%m/%d}{tag} ({int(weeks)+1}/{WEEKS}주차){late}\n오늘 시가 진입 · 목표 +{sel['up']*100:.0f}% / 손절 −{sel['dn']*100:.0f}% / 최대 {sel['H']}거래일\n" + "\n".join(lines))
     c = [t for t in st["trades"] if t["status"] == "closed"]
     if c and (now.weekday() == 4 or st["status"] != "running"):
         r = np.array([t["ret"] for t in c])
