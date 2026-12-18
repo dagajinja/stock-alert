@@ -191,6 +191,7 @@ def main():
         import strategy19, traceback
         last = st.get("last_data")
         try:
+            update_cache(today)          # 새 실행이면 캐시가 비어 있을 수 있다
             df = panel.build()
             lines = strategy19.run(df.copy(), pd.Timestamp(last))
             st["acct_error"] = None
