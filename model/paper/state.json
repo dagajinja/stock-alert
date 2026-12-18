@@ -6,5 +6,10 @@
  "log": [],
  "last_run": "2026-12-18",
  "acct_error": null,
- "last_data": "2026-12-17 00:00:00"
+ "last_data": "2026-12-17 00:00:00",
+ "preview": {
+  "date": "2026-12-18",
+  "codes": [],
+  "names": []
+ }
 }
