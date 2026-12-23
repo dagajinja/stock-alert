@@ -99,7 +99,8 @@
   "in": false
  },
  "290550@0": {
-  "in": false
+  "in": false,
+  "stop": true
  },
  "123410@5640": {
   "in": false
