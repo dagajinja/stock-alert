@@ -875,11 +875,6 @@
    "20261209900485"
   ],
   "news:222800": [
-   "https://news.google.com/rss/articles/CBMibEFVX3lxTE4tR1VPOW95aXJaellBOGoyUjVVQXNfN0dUOTZuLU11al83d183N09yQzJwSm9xaGRSbDluckh5ZUdSdDVtc3NxMzJ1NTVneHJoRERKX3NmRzlYN1dLTmlHNnZvTjAxWi1fX3VOddIBbEFVX3lxTE4",
-   "https://news.google.com/rss/articles/CBMiakFVX3lxTE1rSmlzR24zcVd5VGxOVVZmUXV3aEpfSEU0OE1hcFFBY3pBeXpMUHk2ck9nbUkyTnRuVE5SMnM1WDBnV3M2QWFBWkE3U0I2ZkJGX0FGTmpOMEd6NnlyMnJGQ0lKVkhEVDdJM2c?oc=5",
-   "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1Cc05wUVFMaVFWS045cjVGTk1kYVhQaTRFejQ3MGhXbldUVGsyQUpydmo5N292cUVPOFl5NmxaNmtMY3l1cnd1RG10ZWxzZEFldUw0ZFR0UUgtZXh6T3ppOGM1cWdnQQ?oc=5",
-   "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5tLVY4bTNCdl9abjE4UWpxZVdCR3pLQ1Rvbl9INENaRnlZaEJ2anpON2t2SFpMa3ZhNXlqdkVIR0NTZW5UZHpnZ0xaeTV5VjIxR0R2Tw?oc=5",
-   "https://news.google.com/rss/articles/CBMickFVX3lxTE11aTN2NkplRVhKSnhkV0V6ekJsbUZjQ1dzOHhzNENId2VoM25PUDhZN3c0ZWlhQTNmbHVxQkFTODdDQWs4X3NCR01pQ0o3N0pEX3BUR1E4SUZzZF9xcmYtanlXZ0N2WGJCajNOM0RhQmhLZ9IBckF",
    "https://news.google.com/rss/articles/CBMia0FVX3lxTE9DeU1EZUtDSGNER00wMHJ1R1E5ZG9CbUo0ZktCdm1zanlKaEdIWDVzODhydktPS01zamEtR1RiSlNtdXZJX3JQM0VpM0pBclh5ZXgwc3dyX2kwc0xDeXlveXRNclNSQmpHU3Jr?oc=5",
    "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBTaktoeE50QnVVT3VseHlrcHZJaWVKNGgxX3hmUjlNRHZpZ21mUzJES2JsY19QRFBaQ2R6bURHU0pzNERfWnk3QzFMck43dHZPN3FTc2dxZDcyWm45SnllbXdVbUQ1bUh2?oc=5",
    "https://news.google.com/rss/articles/CBMibEFVX3lxTE04NWR4OXZtQWY2aU5qT2d3eFFCUVpjX1FDXzFWUlo1S29RcXZwMnU2MmJsUEtiSEMzVnhIZUI0LU5YZkNzcmpNWHY1cUNINjc0c1hnSWpMZ25Wc3R5MUxObFI2c0FLVW82dmw5OQ?oc=5",
@@ -1274,7 +1269,12 @@
    "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTUlOMTV2TS02cmRTQWY0OV9oSlRpdG82NGNwUWZWWWsyS2VQbmJOYTA3TFlrN3ZtNjZ4cktJUTU2SGhJc2FsSFpueERtV3czUVR6OThKQ3h3bXA0VFIzd3JKWENiNjE4cFdtY240Znc0em56OXg",
    "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPUTVEc2JsOFc0Q0hBaEtpU2U2cmNiaTBQd3BnNHNvUzVHYWJ6WHhCei14NGYwS194R2h1NUN2U3ZHX2xoNDBFU3dXaWdnNG1yWS02dG9xQzduUWxlanB5c2l4cEEtY3JGR21zdDJmYUxiRk1OemV",
    "https://news.google.com/rss/articles/CBMi6wpBVV95cUxPRFRSOHRZQVg5WUoyN0Y2b1YzNG9RZW1xYkMzOHNMTGZIMTRlX252eS16Mm93VEU5Vl9rb1NhUWNXcjg1OUN0dG0wRUNxeTg1ams2U2lNV1NZOVVqQzJQX0FYMkRMQUdBVFRpNktrR2ZXSVVSbWx",
-   "https://news.google.com/rss/articles/CBMikwFBVV95cUxQUDZuaU5fUXhCY1pud1VPMWdiLVdLc01YblMxNFBmMHFuSjFRNGU1aE9fZ3lSMUNiamt4Y1BCUV9zdTFLZjBoRHpQNmtTMjVjdzQzS0FQM25mUVQxRHZHSm1sTGNaQ09FUjloTWRqQWxuV0dReHp"
+   "https://news.google.com/rss/articles/CBMikwFBVV95cUxQUDZuaU5fUXhCY1pud1VPMWdiLVdLc01YblMxNFBmMHFuSjFRNGU1aE9fZ3lSMUNiamt4Y1BCUV9zdTFLZjBoRHpQNmtTMjVjdzQzS0FQM25mUVQxRHZHSm1sTGNaQ09FUjloTWRqQWxuV0dReHp",
+   "https://news.google.com/rss/articles/CBMic0FVX3lxTE5pY05oSktOSmZfTDZxNmxMZm5FcGJ5d3l3SERXLV9HVG1BeTg3RjNwRy1rV242QTF1NTFDbUs0UkNUdmlVdmZMQW1GLTE4Z2RvRE9mSnNOQ1pzODhjZmNQQi1LeEhMRHlZS0t2X0w1VmlQTGc?oc=",
+   "https://news.google.com/rss/articles/CBMicEFVX3lxTFBRcHdsNmw1VVgtZjIwa1k1R1RFTmNNQWplVEFOMEx5UFJKaUF5b2t5cWVhTHFTV3VnTlRBc2ZNcF96dzRyZEt4U1lBLXY2OXlpcThvZlZXdDNOSFVsMjdVcTlqWFZGRTRjRm9xOThtS1E?oc=5",
+   "https://news.google.com/rss/articles/CBMibEFVX3lxTE9FanBoZGhORUtJQXJ6UG5taDEzSTdvRnN1dXNCSWJ1S01hbDJXbmtHVU1adm5EMHRIRUpySlo3ZTZja2doNHh0WVlvM0lENDJ6U3JYZk9FRU8tZ09rWnNmRmxXLVBhczJTRV8yVA?oc=5",
+   "https://news.google.com/rss/articles/CBMiaEFVX3lxTE8yTWs1ZkFWUUhoRWc5eXVPcFY1aFN0S2c1a1VKV3V6M0h0am5ZX0xRbFNKTV80Y0lURi00MGtpVjM5eGZtSDQ2aEtkOFlTUlNIX3RXQXZsU1VBYXZ5MG52RWJFOXBjV0hl?oc=5",
+   "https://news.google.com/rss/articles/CBMickFVX3lxTFBDcEhyNTB3Wk5zejVPM1ZBS2Z6TTg1cjNjaEh6cGFNSHI2RWg1d3pZejlpLW5pcDJjSzJjTm1jRXhQUUJSS0N0UmFXZ2ptd3dyY3RLazRiWUpZY2FyS21xRVNCbFRVcW1hY2dtNklCdUozZw?oc=5"
   ],
   "news:458870": [
    "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80N2M2OWE4ZUE0Tko4b2JhSkdJaHFFemlZQWI0Y04xQWV2TTB4Z0NXdnozMlhMeklnVVJOWk9FS2s1YVczQUctZFNTY3JsSmRDdnJadnAxNV8yNFXSAVtBVV95cUxPNDdjNjlhOGVBNE5KOG9iYUp",
@@ -3979,10 +3979,6 @@
    "20261215900183"
   ],
   "title:222800": [
-   "하정우국가ai전략위부위원장심텍청주공장충북대등찾아",
-   "심텍43상승해11만1500원마감",
-   "ai서버가키운부품수요삼성전기심텍대덕전자에기회",
-   "하정우국가인공지능전략위원회부위원장충북ai대전환현장찾아심텍기업현장방문과ai기업간담회통해제조ax현장의견청취",
    "ai서버가끌어올린전자장비주삼성전기대덕전자심텍매수열풍",
    "제18회대한민국코스닥대상알테오젠심텍수상했다",
    "삼성심텍대덕등고부가기판질주중소기업pcb는뒷걸음질",
@@ -4038,7 +4034,11 @@
    "심텍ai기판수요확대에실적개선내년영업익43증가ir협의회",
    "심텍socamm과고부가기판비중확대2027년이익성장본격화",
    "하정우국가인공지능전략위원회부위원장오른쪽이30알신용한충청북도지사가운데와심텍반도체패키지기판을살펴보며설명을듣고있다위원회제공",
-   "종목진단심텍261221"
+   "종목진단심텍261221",
+   "태성심텍과133억원규모socamm용hdi기판wet장비계약",
+   "태성심텍socammwet장비133억원대추가수주",
+   "태성심텍과133억원공급계약매출액대비3525",
+   "태성심텍socamm증설에133억원추가수주누적180억원확보"
   ],
   "title:475150": [
    "sk이터닉스이천파주연료전지발전소가동수도권분산전원확대",
