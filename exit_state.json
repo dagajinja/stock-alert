@@ -92,5 +92,8 @@
    "stop": 28593
   }
  },
- "sent": {}
+ "sent": {
+  "095340:stop": true,
+  "0158S0:stop": true
+ }
 }
