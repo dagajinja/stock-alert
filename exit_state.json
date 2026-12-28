@@ -96,6 +96,9 @@
   "222800:stop": true,
   "095340:stop": true,
   "0158S0:stop": true,
-  "039440:stop": true
+  "039440:stop": true,
+  "356860:ma20": true,
+  "267270:ma20": true,
+  "001820:ma20": true
  }
 }
