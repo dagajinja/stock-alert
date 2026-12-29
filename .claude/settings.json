@@ -1,0 +1,18 @@
+{
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": { "source": "github", "repo": "DietrichGebert/ponytail" }
+    }
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(./state.json)",
+      "Read(./data/**)",
+      "Read(./model/results/**)",
+      "Read(./model/report.html)"
+    ]
+  }
+}
