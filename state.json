@@ -40,10 +40,6 @@
    "20261223000664"
   ],
   "news:356860": [
-   "https://news.google.com/rss/articles/CBMiXEFVX3lxTE00d1JOTExpTHZQeTRPQ2hoRHo2aHBIQjFoSmRQSTN4N3ljZmMzVm5sMmUxRHJwRTZuU2NrbmNkcTI0SlR6cGh0YWpqc19kdGN2aUtROWc2T1VrVi1j?oc=5",
-   "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9CTlh4QlR6SXFsYXZFUVdaXzFWbHBXUEFiRndxSmMwanY1SzZ0dHY3U3pyTl9aZ3pQbW5wbTFxSUhTRmVra1E1VE5Bb2xka2tOMlE?oc=5",
-   "https://news.google.com/rss/articles/CBMic0FVX3lxTE5Tb25SVUpyTnpScURSd184QU1BamN0eWpGcUhzN29RNGtqaW1NMi1JMnc5ejJGWFVMRlktSWNwcUdHSGdoOEFwbkFUak5KdlFRNFZiVG9BNnkwWVpqQ2pab3Zla0dKUW1RV0o5ajdhd2RHZXM?oc=",
-   "https://news.google.com/rss/articles/CBMic0FVX3lxTE1qMjdGZTJzMGoyejllRXdlek9IeWkyOW1JcFF6d3RqM3h2QjY0emtWZ3VDUzlDLTBNUzdVLUFoZ1pfVmxIM1VaOUR6dEVjWmpNZF9ZMzFfRzVHaElKLXg1eXZXLTROQ2VBX1NUUFVwTkxwNzg?oc=",
    "https://news.google.com/rss/articles/CBMia0FVX3lxTE9kVUJMTU9GdTdPOHpjMFdWV29yOE5lazBHeDZkaExSRWszUGhPZUFrQ1RwVUl5NDhzLXY4Mk83RnZWMlp3a2pEVGR4azlhdzJzTlFvZnNGQnhvYlRXVi1icEtTVkZvbjlFS0pV0gFvQVVfeXFMTTc",
    "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBVWUpUQWNLYnQtSkpkZ1RhY2J6WUhMN1dRSVlyVlZYOWxYbG9kOGk5OUtyMUdXUWlGYjVGVTFTRDNleXlJSkpnZ3UydmhLaWxTRnBoeHYtRzBVWVVs?oc=5",
    "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9qb0ItNmtBOS1KM3FqdUJWX3hFNnVQamRINmp3YUxKRDNRNmhXTFpHNFlrZVdTMF9JSFhLZHVkb0N0MTNNSzFwdGJleS1VenZHdmJwUmViVWZrLXR4bk90dWxaVzNGdjlC?oc=5",
@@ -439,7 +435,11 @@
    "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5yNTRGSHkxSVMzRFlPZ0c2SW1QUkl4Sjktd0FKTG5LeUgxZ1BxSEg3LUdRMmwzYXlwT1pxWG5vUEREVGtIbi0zME01WTVwSXhYYlZaNWlObE4xSlZHaTBndkVmWlpLcFYy?oc=5",
    "https://news.google.com/rss/articles/CBMiWkFVX3lxTE50ZHR5NXZ3R3AxMUxvZ0c3Qjg5UW9KLXNBMndQdVl5UzFRTjlSX24tV1JCXy0zTVhFREZ4UE1QNEZzRmNVeGlYSDRsRzE4ZE9zYUFvQ2ZXZkN0Zw?oc=5",
    "https://news.google.com/rss/articles/CBMibEFVX3lxTE45eEF2Y29MOFo1NjVrVzBRbXRjUGlfdlc5ODBpb1l0dGY2U0lWMDktQ0ZSS3haZDBKYWRqLW9rMzhpRU8tSUpBTklBcy01aUFFaUhmaU1JbC1pWkRnUnBKMzA1VHhUM250U1dNUg?oc=5",
-   "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1GR2o5TTdJMnZLSWJZQkVLSFJjWngxV2FZNlZ1Z0ZNRnU3eXJNbi1rLW5PMXlXZEwzSVNOVU1PUEVSLTF5WnAzcDNGUzlaUUVFYzAtWWF3TzNjRzV5S2tCYWtZd3ZkdHJi0gFuQVVfeXFMTXFyQU1"
+   "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1GR2o5TTdJMnZLSWJZQkVLSFJjWngxV2FZNlZ1Z0ZNRnU3eXJNbi1rLW5PMXlXZEwzSVNOVU1PUEVSLTF5WnAzcDNGUzlaUUVFYzAtWWF3TzNjRzV5S2tCYWtZd3ZkdHJi0gFuQVVfeXFMTXFyQU1",
+   "https://news.google.com/rss/articles/CBMickFVX3lxTE5qTVpaMm1BcVdtc0xDVHl4LWI3WXgzRXAzYWwtbVVoc0kySmNUOXB6Wkl4YXk4cmszREZMU3VjY1JkNWJYeUw0bk0taW1RcjlheGpVQ0ctR3YzSFdFeEhDYnhWbWdfR2ZlNGVjOVctN250Zw?oc=5",
+   "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1XOW52RDlHUVFVbUtKQ3hXaFVGdWhUT1d6cTU3ejQ3dG1Hd2RtLVh5bVJfWVJXdWcyNFdaUV9uazJFU016Nl9WdUEyNU13U0xHV1dBWA?oc=5",
+   "https://news.google.com/rss/articles/CBMiXEFVX3lxTE8zQWdsMmlCeVg0eUlvU2JXWWFaYmtrcC1wTE95dllmajNSV0IyUER4YXpZM1Z2aGN3Z0tRVW81MURvY1pZVmJGMFpOWHhxRndHTmJHRUM1T1R4MjJp?oc=5",
+   "https://news.google.com/rss/articles/CBMiW0FVX3lxTE8tMnl4Qjg4d0ZlRXRlU3pOTFN2alZ4cmZJQk5PS1hTOFVwT195bzhlVkowMk9RQVB0V0M1UlhCOFA4dzdvVU8yV0NBVE9mUHp0eHMyZEZOSURya2PSAWBBVV95cUxNczBudUpBQjBwa2Z0NzEwd3N"
   ],
   "news:375500": [
    "https://news.google.com/rss/articles/CBMib0FVX3lxTE82OXRVQjVQVTJEWHZFR3FMLVpsUkJURnk0Tm01MlRRR1JXdEF5bkFEN1d0WUYxQ1RKMjZIQ210aVduWVk2bDF2el9RelBoS3hPMlM4NHNHSmx0WXlaalN0Vl9kbXJ3MnBNbFMtQjFWNNIBb0FVX3l",
@@ -2987,7 +2987,9 @@
    "https://news.google.com/rss/articles/CBMia0FVX3lxTE1GcFNiY0tTeTVfLTdHQ3ZMUUVtQks2eTVCV0RnY0J3VUJaVlFBajc3V1o2YlEtbEN4SkFLTFBYUVU4Q184NVlHeEJrbTUwNjNUVnIwc19rSmFCc1pnT2dNWGZXdlU4WlJuRXRB0gFrQVVfeXFMTUZ",
    "https://news.google.com/rss/articles/CBMib0FVX3lxTFBFUXdTV3pFa2hYOF9wRXZsaFBCeE1hRHNEVnVjbVRZM3VEVmpZZktsWjBzTVhtWjVlOXN1bzFERzAtSDc3Rkx1MWVxWjZPaEtNR21iLWJ2b2x4elpJUjNMSHVPX0xDbm9HaVFubURKZ9IBb0FVX3l",
    "https://news.google.com/rss/articles/CBMic0FVX3lxTFBtUG5wZWdYSjhHZV8wYnZRRS1CNDhPYk1Tc2JHbWREckotckdtb0xJNjk1dXJ4eFoyUElTQzctS3lEWDVxNXVBM3Y5UDVsUWNBNFdpaUxXWmMwQzdsNkk2OVZqNy1BSm1OUFVQR0NCN2lQUmM?oc=",
-   "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5CTTRWa0ZQTlNzS3VYUE51ZDdCakl2Q21Vb29QYjBxZUszNDVhYTdUTWtlRTFJelN4QVNCTFJ5UjhCVGlHbVU5d2Y1M05nWDAwZDc4dGdIWDlzWERhNzNybjE4NWZyWDgw?oc=5"
+   "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5CTTRWa0ZQTlNzS3VYUE51ZDdCakl2Q21Vb29QYjBxZUszNDVhYTdUTWtlRTFJelN4QVNCTFJ5UjhCVGlHbVU5d2Y1M05nWDAwZDc4dGdIWDlzWERhNzNybjE4NWZyWDgw?oc=5",
+   "https://news.google.com/rss/articles/CBMickFVX3lxTE9jcE9uOTE1MjRScl82TGNPUnkxX1ZBZEd0TWxXbDdlZW16cDlKZENBaWtqT2xyV0ZhbmdPQ2N6bVNuR3hObXhkOEQ3eHp6REp2X2d1ZjY1OWdHZWg5Tzlja3VqM2NGbG5pU1h6b3JkVXB5UQ?oc=5",
+   "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1saTJXWWg2aE1CRVZBZW5hbGk3WnM0VWRBZi1vVlYwYkdYNXdYaFN1bXo2WU1adk9DZjYtWjdnbXBSVWg1LVJvVFNkeEJ2Z3cxYWdIcGRLcm5tdzMy?oc=5"
   ],
   "news:053610": [
    "https://news.google.com/rss/articles/CBMiUkFVX3lxTE01bmtwcE15eHNzZUtEUUdkX1FvRTBJaFdiVUxKczBIUU9RRjc4bnY1aUZLS0NDa2Nab0dnQzdyWnN5SWdCUE5oRGJFSmltbEhDZUE?oc=5",
@@ -4525,11 +4527,11 @@
    "에스티아이삼성전자와964억원규모반도체제조장비공급계약",
    "에스티아이삼성전자에반도체장비964억원공급매출대비294",
    "에스티아이삼성전자대형수주품목확인반도체공정약품자동공급장치ccss",
-   "에스티아이정규장2만800원마감애프터마켓서종가소폭상회"
+   "에스티아이정규장2만800원마감애프터마켓서종가소폭상회",
+   "신한투자에스티아이실적가시화단계진입내년영업이익전망치290",
+   "에스티아이수주잔고와함께높아지는실적가시성notrated신한투자증권"
   ],
   "title:356860": [
-   "심텍홀딩스티엘비등반도체소부장비상지배구조불안실적부진종목은곤두박질",
-   "티엘비2026년3분기분기보고서제출유무상증자로자본금118억원",
    "hbm이어소캠대전시작티엘비꽉붙들고있어라tatumonealnw5wiw9zit",
    "티엘비판가인상고부가제품확대목표가68민원으로상향신한",
    "티엘비하나머티리얼즈펌텍nice평가정보롯데웰푸드한국가스공사등",
@@ -4587,7 +4589,9 @@
    "반도체기판주종목별희비티엘비1대오름해성디에스는1대내림",
    "한양대erica티엘비와esg디자인산학협력프로젝트마무리",
    "메리츠티엘비메모리기판업사이클주역목표가5만6000원",
-   "티엘비메모리밸류체인내성장률주목목표가메리츠"
+   "티엘비메모리밸류체인내성장률주목목표가메리츠",
+   "티엘비4분기영업익244억원전망컨센서스14상회",
+   "메리츠증권티엘비목표가메모리기판업사이클길어질것"
   ],
   "dart:058470": [
    "20261130901213",
